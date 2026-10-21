@@ -106,3 +106,7 @@ CI runs the same: lint + types, tests, quality gate, and a Docker build with a s
 ## Authorship
 
 I designed the system and directed the build with Claude Code; I verified it with tests, evaluations and code reviews. Not legal advice: a technical demo. Law texts from zakonyprolidi.cz, downloaded 2026-10-06 (262/2006, 435/2004, 187/2006, 590/2006 Sb.).
+
+## License
+
+Code: [MIT](LICENSE). The law texts in `data/` are official works and are not covered by copyright (Czech Copyright Act, § 3).
