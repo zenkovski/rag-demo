@@ -33,9 +33,9 @@ Co projekt **neumí**, co **neměří** a co se **záměrně nedělalo**, s dův
 
 Dvě ze 16 ukázkových otázek na webu jsou špatně. Nejhorší je výpověď v nemoci: web tvrdí, že ji dát lze, zatímco zákon to v ochranné době zakazuje. Příčina je změřená (přepis otázky odvedl hledání jinam), oprava ne: [failure-gallery.md](failure-gallery.md#otevřené-chyby-zatím-neopravené), [ADR-004](decisions/ADR-004-prepis-a-bm25-otevrena-otazka.md).
 
-## Co se opravilo, ale není nasazeno
+## Nasazené opravy
 
-`site/api/hit.js` (počítadlo kliků) přijímá už jen připravené otázky. Oprava je v repozitáři a otestovaná, **na živém webu zatím neběží**.
+`site/api/hit.js` (počítadlo kliků) přijímá už jen připravené otázky. Na živém webu běží od 16. 10. 2026 (ověřeno: neznámá otázka vrátí 204 a neuloží se).
 
 ## Provozní stav, který se může změnit
 
