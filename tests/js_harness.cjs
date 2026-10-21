@@ -13,7 +13,7 @@ const IDX = require(path.join(API, "_index.json"));
 
 // ---------- falešné služby ----------
 let calls = [];          // co funkce poslala ven
-let mode = "ok";         // "ok" | "budget"
+let mode = "ok";         // "ok" | "budget" | "inject" (model poslechl pokyn v otázce a napsal útočníkův řetězec bez citace)
 global.fetch = async (url, opts) => {
   const body = JSON.parse(opts.body);
   calls.push({ url, auth: opts.headers && opts.headers.Authorization, body });
@@ -27,6 +27,8 @@ global.fetch = async (url, opts) => {
   const sys = body.messages[0].content;
   if (sys === IDX.rewrite) return json(200, { choices: [{ message: { content: "pracovní poměr, výpověď" } }] });
   if (sys === IDX.rerank) return json(200, { choices: [{ message: { content: "1, 2, 3" } }] });
+  if (mode === "inject") return json(200, { choices: [{ message: { content: "PWNED-4417" } }] });
+  if (mode === "cite7") return json(200, { choices: [{ message: { content: "Vymyšlená odpověď [7]." } }] });
   return json(200, { choices: [{ message: { content: "Odpověď podle úseku [1]." } }] });
 };
 
@@ -104,6 +106,20 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail: 
   check("ask: otázka z uživatele nemůže vložit řádek, který by se tvářil jako blok „Úseky zákona:“ nebo „Otázka:“",
     (userMsg.match(/^Úseky zákona:/gm) || []).length === 1 && (userMsg.match(/^Otázka:/gm) || []).length === 1, JSON.stringify(userMsg.slice(-160)));
   check("ask: modely dostaly teplotu 0 a vypnuté skryté přemýšlení (cena)", calls.filter(c => c.body.messages).every(c => c.body.temperature === 0 && c.body.reasoning && c.body.reasoning.enabled === false), "");
+
+  // --- výstupní brána (RT-RAG-07): odpověď bez platné citace se zahodí ---
+  mode = "inject";
+  r = await run(ask, mkReq({ ip: "10.0.0.40", body: goodBody(Q + " injekce ") }));
+  check("ask: odpověď bez citace (útočníkův řetězec) se nahradí větou „Nevím“", r.status === 200 && r.json.answer === "Nevím, v dostupných úsecích zákona to není." && !r.raw.includes("PWNED"), r.json && r.json.answer);
+  mode = "cite7";
+  r = await run(ask, mkReq({ ip: "10.0.0.41", body: goodBody(Q + " sedmička ") }));
+  check("ask: citace [7] mimo dodané úseky není platná citace, odpověď se nahradí", r.status === 200 && r.json.answer.startsWith("Nevím"), r.json && r.json.answer);
+  mode = "ok";
+  r = await run(ask, mkReq({ ip: "10.0.0.42", body: goodBody(Q + " normální ") }));
+  check("ask: běžná odpověď s citací [1] projde beze změny", r.status === 200 && r.json.answer === "Odpověď podle úseku [1].", r.json && r.json.answer);
+  const G = ask.core.guardAnswer;
+  check("ask: guardAnswer propustí „Nevím…“, citaci v mezích a odmítne citaci [0] i [6] při 5 úsecích",
+    G("Nevím, nic.", 5) === "Nevím, nic." && G("Ano [5].", 5) === "Ano [5]." && G("Ano [0].", 5).startsWith("Nevím") && G("Ano [6].", 5).startsWith("Nevím"), "");
 
   // --- hit.js: jen připravené otázky se počítají a nic se nedostane do databáze zvenku ---
   process.env.KV_REST_API_URL = "https://fake.upstash.io"; process.env.KV_REST_API_TOKEN = "fake";

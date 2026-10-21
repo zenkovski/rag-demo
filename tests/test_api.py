@@ -82,6 +82,17 @@ def test_unauthorized(headers):
     assert_error(client.post("/api/v1/search", headers=headers, json={"query": Q4}), 401, "unauthorized")
 
 
+@pytest.mark.parametrize("raw", ["klíč".encode("latin-1", "ignore"), bytes([0xE9]), bytes([0xFF, 0xFE])])
+def test_non_ascii_key_is_401_not_500(raw):
+    """RT-RAG-01: str s ne-ASCII znakem shodil secrets.compare_digest na TypeError -> HTTP 500."""
+    assert_error(client.get("/api/v1/documents/x", headers={"X-API-Key": raw}), 401, "unauthorized")
+
+
+def test_non_ascii_key_can_still_be_valid(monkeypatch):
+    monkeypatch.setenv("RAG_API_KEYS", "kléé")
+    assert client.get("/api/v1/documents/ZP%20%C2%A7%2051%20odst.%202", headers={"X-API-Key": "kléé".encode("utf-8")}).status_code != 401
+
+
 def test_no_keys_configured_rejects_everyone(monkeypatch):
     monkeypatch.setenv("RAG_API_KEYS", "")
     assert_error(client.get("/api/v1/documents/x", headers=KEY), 401, "unauthorized")

@@ -98,7 +98,13 @@ STATUS[Unauthorized] = 401
 def require_key(key: str | None = Depends(api_key_header)) -> None:
     """Klíče se čtou při každém požadavku (změna proměnné nevyžaduje restart v testech). Porovnání v konstantním čase."""
     allowed = [k.strip() for k in os.environ.get("RAG_API_KEYS", "").split(",") if k.strip()]
-    if not key or not any(secrets.compare_digest(key, k) for k in allowed):
+    # bajty, ne str: compare_digest na str s ne-ASCII znakem vyhodí TypeError (RT-RAG-01, dřív HTTP 500). Konstantní čas zůstává.
+    # Starlette dekóduje hlavičky jako latin-1, takže latin-1 vrátí původní bajty z drátu (UTF-8 klíč v hlavičce tak funguje).
+    try:
+        kb = (key or "").encode("latin-1")
+    except UnicodeEncodeError:
+        kb = (key or "").encode("utf-8")
+    if not key or not any(secrets.compare_digest(kb, k.encode("utf-8")) for k in allowed):
         raise Unauthorized("missing or invalid X-API-Key" + ("" if allowed else " (server has no RAG_API_KEYS configured)"))
 
 

@@ -17,6 +17,18 @@ CITE = re.compile(r"\[(\d+)\]")
 NUM = re.compile(r"(?<![\w§])(\d+(?:[  ]\d{3})*(?:[.,]\d+)?)(?![\w§])")
 
 
+NEVIM_ANSWER = "Nevím, v dostupných úsecích zákona to není."   # stejná věta jako v promptu (rag.py, _index.json, site/api/ask.js)
+
+
+def enforce_citation(answer: str, n_supplied: int) -> tuple[str, bool]:
+    """Výstupní brána (RT-RAG-07), deterministická: odpověď, která není „nevím“, musí mít aspoň jednu citaci [n] na úsek,
+    který model opravdu dostal. Jinak se zahodí a nahradí větou „Nevím…“ (model poslechl pokyn v otázce a napsal cokoli jiného).
+    Stejné pravidlo je v site/api/ask.js (guardAnswer). Vrací (odpověď, byla_nahrazena)."""
+    if is_abstention(answer) or any(1 <= int(n) <= n_supplied for n in CITE.findall(answer)):
+        return answer, False
+    return NEVIM_ANSWER, True
+
+
 def is_abstention(answer: str) -> bool:
     return answer.strip().lower().startswith(NEVIM)
 

@@ -117,6 +117,15 @@ async function embed(texts) {
   return data.data.map(d => { const v = Float64Array.from(d.embedding); const n = Math.hypot(...v); return v.map(x => x / n); });
 }
 
+// Výstupní brána (RT-RAG-07), stejné pravidlo jako answer_checks.enforce_citation: odpověď, která není „nevím“,
+// musí citovat aspoň jeden úsek, který model dostal. Jinak ji model napsal podle pokynu v otázce a zahodí se.
+const NEVIM_ANSWER = "Nevím, v dostupných úsecích zákona to není.";
+function guardAnswer(answer, nSupplied) {
+  if (answer.trim().toLowerCase().startsWith("nevím")) return answer;
+  for (const m of answer.matchAll(/\[(\d+)\]/g)) if (+m[1] >= 1 && +m[1] <= nSupplied) return answer;
+  return NEVIM_ANSWER;
+}
+
 // ---------- ochrana ----------
 const ipLog = new Map(), seen = new Set();
 let day = "", globalCount = 0;
@@ -157,7 +166,7 @@ module.exports = async (req, res) => {
     const hits = finalHits(d, fused, picked);
     const ctx = hits.map(([i], n) => `[${n + 1}] ${IDX.chunks[i].id} (${IDX.chunks[i].title}${IDX.chunks[i].note || ""}): ${IDX.chunks[i].text}`).join("\n\n");
     let answer = await chat(IDX.system, `Úseky zákona:\n\n${ctx}\n\nOtázka: ${q}`, IDX.llm_answer);   // v3.1: odpověď píše silnější model
-    answer = answer.replace(/【(\d+)】/g, "[$1]");
+    answer = guardAnswer(answer.replace(/【(\d+)】/g, "[$1]"), hits.length);
     await store([["LPUSH", "rag:live", JSON.stringify({ t: new Date().toISOString(), q, nevim: answer.startsWith("Nevím") })], ["LTRIM", "rag:live", "0", "4999"]]);
     return send(200, { q, rewritten, hits, trace, answer, remaining: PER_IP_PER_DAY - used - 1 });
   } catch (e) {
@@ -167,4 +176,4 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.config = { maxDuration: 60 };
-module.exports.core = { tokens, bm25, top, rrf, search, rerankPrompt, parsePick, withOdst1, withRefs, finalHits, N };
+module.exports.core = { guardAnswer, tokens, bm25, top, rrf, search, rerankPrompt, parsePick, withOdst1, withRefs, finalHits, N };

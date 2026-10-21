@@ -209,6 +209,7 @@ def ask(question: str, laws: Sequence[str] | None = None, timeout: float = TIMEO
 
     hits, rewritten, text = _run(run, timeout)
     supplied = [chunks[i] for i, _ in hits]
+    text, _ = answer_checks.enforce_citation(text, len(supplied))      # RT-RAG-07: bez platné citace = „nevím“
     chk = answer_checks.check(text, [c["text"] for c in supplied], q)
     sources = _data()[1]
     citations = [Citation(marker=n, id=supplied[n - 1]["id"], law=supplied[n - 1]["law"], title=supplied[n - 1]["title"],

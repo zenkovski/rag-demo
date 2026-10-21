@@ -62,3 +62,7 @@ Before answering, DeepSeek Flash silently "thought", up to 4 800 tokens in the c
 ## A larger source
 
 The first version had 5 topics of the Labour Code (260 paragraphs). Now 4 regulations (2 475 paragraphs). On the same 24 questions retrieval did not get worse (24 of 24). Measurement of the first version: `data/archive_5temat/`.
+
+## Red-Team fixes (21 Oct 2026)
+
+Three Medium findings from an external red-team run, fixed in code (not yet deployed): a non-ASCII `X-API-Key` no longer causes HTTP 500 (RT-RAG-01); the site now sends a Content-Security-Policy and other security headers via `site/vercel.json` (RT-RAG-03); an answer without a valid `[n]` citation is replaced by "Nevím" in both `service.py` and `ask.js` (RT-RAG-07). Details: [threat model](security/threat-model.md) T1 and T8.

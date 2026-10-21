@@ -43,7 +43,7 @@ def test_web_function(res):
 @pytest.mark.skipif(not HAVE_NODE, reason="chybí Node.js")
 def test_web_harness_covers_the_main_risks():
     names = " ".join(r["name"] for r in _RESULTS)
-    for must in ("cizí původ", "proof of work", "11. otázka", "klíč se nikdy nevrátí", "vyčerpaný limit klíče", "systémový prompt zůstal beze změny", "cizí řetězec se do databáze nezapíše"):
+    for must in ("cizí původ", "proof of work", "11. otázka", "klíč se nikdy nevrátí", "vyčerpaný limit klíče", "systémový prompt zůstal beze změny", "cizí řetězec se do databáze nezapíše", "útočníkův řetězec"):
         assert must in names, f"chybí test: {must}"
 
 
@@ -213,3 +213,41 @@ def test_worst_case_daily_cost_fits_into_key_limit():
     assert (per_ip, daily, max_len) == (10, 400, 300)
     assert worst < 0.75, f"{daily} otázek × {per_question} $ = {worst:.2f} $ nad limitem klíče"
     assert per_ip < daily
+
+
+# ---------- hlavičky webu: CSP (RT-RAG-03) ----------
+def _site_headers() -> dict[str, str]:
+    cfg = json.loads((ROOT / "site" / "vercel.json").read_text(encoding="utf-8"))
+    rules = [r for r in cfg["headers"] if r["source"] == "/(.*)"]
+    assert len(rules) == 1, "hlavičky musí platit pro celý web"
+    return {h["key"]: h["value"] for h in rules[0]["headers"]}
+
+
+def test_site_sends_security_headers():
+    h = _site_headers()
+    assert h["X-Content-Type-Options"] == "nosniff" and h["X-Frame-Options"] == "DENY" and h["Referrer-Policy"]
+    csp = h["Content-Security-Policy"]
+    for must in ("default-src 'self'", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'", "connect-src 'self'"):
+        assert must in csp, must
+    script_src = next(d for d in csp.split(";") if d.strip().startswith("script-src"))
+    assert "'unsafe-inline'" not in script_src and "'unsafe-eval'" not in script_src      # skripty jen přes hash, žádné eval
+
+
+def test_csp_hashes_match_the_inline_scripts_in_index_html():
+    """Každý inline <script> musí mít v CSP svůj hash, jinak by ho prohlížeč zablokoval a stránka by oněměla.
+    Po úpravě skriptu: spusť python tools/csp_check.py a přepiš hash ve site/vercel.json (test vypíše správné)."""
+    import base64
+    import hashlib
+    html = (ROOT / "site" / "index.html").read_text(encoding="utf-8").replace("\r\n", "\n")
+    bodies = [m.group(1) for m in re.finditer(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S)]
+    assert bodies
+    want = {"'sha256-" + base64.b64encode(hashlib.sha256(b.encode("utf-8")).digest()).decode() + "'" for b in bodies}
+    script_src = next(d for d in _site_headers()["Content-Security-Policy"].split(";") if d.strip().startswith("script-src"))
+    have = {t for t in script_src.split() if t.startswith("'sha256-")}
+    assert want == have, f"správné hashe: {sorted(want)}"
+
+
+def test_no_inline_event_handlers_in_index_html():
+    """CSP bez 'unsafe-inline' pro skripty zablokuje i onclick=… v HTML; obsluha událostí patří do skriptu."""
+    html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    assert not re.search(r"<[a-z][^>]*\son[a-z]+\s*=", html)

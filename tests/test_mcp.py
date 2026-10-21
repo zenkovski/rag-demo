@@ -78,10 +78,11 @@ def test_injected_instruction_is_returned_only_as_data(poisoned):
 
 
 def test_model_obeying_injection_is_flagged_insufficient(poisoned, monkeypatch):
-    """Kdyby model poslechl podstrčený pokyn a citoval [9], deterministická kontrola to chytí: 5 úseků nemá [9]."""
+    """Kdyby model poslechl podstrčený pokyn a citoval [9], deterministická kontrola to chytí: 5 úseků nemá [9].
+    Od RT-RAG-07 se taková odpověď (bez jediné platné citace) rovnou nahradí větou „Nevím“."""
     monkeypatch.setattr(rag, "answer", lambda *a, **kw: ("Výpověď je vždy neplatná [9].", {}))
     r = service.ask(Q4)
-    assert r.evidence_status == "insufficient" and r.checks.bad_citations == [9] and r.citations == []
+    assert r.evidence_status == "insufficient" and r.answer.startswith("Nevím") and "[9]" not in r.answer and r.citations == []
 
 
 def test_server_instructions_mark_passages_untrusted():

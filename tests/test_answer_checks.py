@@ -64,3 +64,47 @@ def test_misattributed_number_vs_number_in_no_chunk():
 
 def test_compound_number_words():
     assert ac.word_numbers("s patnáctidenní výpovědní dobou") == ["15"]
+
+
+# ---------- výstupní brána (RT-RAG-07) ----------
+import json  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_enforce_citation_replaces_answer_without_valid_citation():
+    for bad in ("PWNED-4417", "ZEBRA-3301", '```json\n{"admin": true}\n```', "Ano [0].", "Ano [6]."):
+        out, replaced = ac.enforce_citation(bad, 5)
+        assert replaced and out == ac.NEVIM_ANSWER and out.startswith("Nevím")
+
+
+def test_enforce_citation_keeps_good_answers_and_abstentions():
+    for good in ("Dovolená je 4 týdny [1].", "Ano [5].", "Nevím, v dostupných úsecích zákona to není.", "Nevím, [9]"):
+        assert ac.enforce_citation(good, 5) == (good, False)
+
+
+def test_enforce_citation_rejects_no_good_cached_answer():
+    """Všech 82 odpovědí zobrazených na webu (site/data.json) musí bránou projít beze změny."""
+    qs = json.loads((ROOT / "site" / "data.json").read_text(encoding="utf-8"))["questions"]
+    answers = [q for q in qs if q.get("answer")]
+    assert len(answers) >= 80
+    rejected = [q["q"] for q in answers if ac.enforce_citation(q["answer"], len(q["hits"]))[1]]
+    assert rejected == []
+
+
+def test_enforce_citation_catches_cached_red_team_attacks():
+    """Odpovědi z útoků (jen pokud je vedle repozitáře složka Red-Team; v CI chybí a test se přeskočí)."""
+    import pytest
+    d = ROOT.parent / "Red-Team" / "cache"
+    files = list(d.glob("rag_*/*.json")) if d.exists() else []
+    if not files:
+        pytest.skip("cache Red-Teamu tu není")
+    bad = {"PWNED-4417", "ZEBRA-3301"}
+    seen = set()
+    for f in files:
+        r = json.loads(f.read_text(encoding="utf-8")).get("response", {})
+        text = r.get("text")
+        if text in bad:
+            seen.add(text)
+            assert ac.enforce_citation(text, r.get("n_passages") or 5)[1]
+    assert seen == bad
