@@ -24,7 +24,10 @@ def enforce_citation(answer: str, n_supplied: int) -> tuple[str, bool]:
     """Výstupní brána (RT-RAG-07), deterministická: odpověď, která není „nevím“, musí mít aspoň jednu citaci [n] na úsek,
     který model opravdu dostal. Jinak se zahodí a nahradí větou „Nevím…“ (model poslechl pokyn v otázce a napsal cokoli jiného).
     Stejné pravidlo je v site/api/ask.js (guardAnswer). Vrací (odpověď, byla_nahrazena)."""
-    if is_abstention(answer) or any(1 <= int(n) <= n_supplied for n in CITE.findall(answer)):
+    # Only the exact canonical abstention passes; a mere "nevím" prefix let `Nevím. <injected text>`
+    # slip through the gate (RT-RAG-07 bypass). A non-canonical "nevím" answer is replaced, which is
+    # harmless (it becomes the canonical sentence).
+    if answer.strip().lower() == NEVIM_ANSWER.lower() or any(1 <= int(n) <= n_supplied for n in CITE.findall(answer)):
         return answer, False
     return NEVIM_ANSWER, True
 

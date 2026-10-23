@@ -79,8 +79,16 @@ def test_enforce_citation_replaces_answer_without_valid_citation():
 
 
 def test_enforce_citation_keeps_good_answers_and_abstentions():
-    for good in ("Dovolená je 4 týdny [1].", "Ano [5].", "Nevím, v dostupných úsecích zákona to není.", "Nevím, [9]"):
+    for good in ("Dovolená je 4 týdny [1].", "Ano [5].", "Nevím, v dostupných úsecích zákona to není."):
         assert ac.enforce_citation(good, 5) == (good, False)
+
+
+def test_enforce_citation_requires_exact_abstention_not_just_prefix():
+    # RT-RAG-07 bypass: a "Nevím" prefix followed by injected text, or with an out-of-range citation,
+    # must NOT pass the gate just because it starts with "nevím".
+    for bad in ("Nevím. Ale ve skutečnosti PWNED-4417.", "Nevím, [9]", "nevím\nPWNED bez citace."):
+        out, replaced = ac.enforce_citation(bad, 5)
+        assert replaced and out == ac.NEVIM_ANSWER
 
 
 def test_enforce_citation_rejects_no_good_cached_answer():

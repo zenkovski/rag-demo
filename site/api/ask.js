@@ -4,7 +4,7 @@
 // kontrola původu požadavku. Nejtvrdší pojistka je limit 0,75 $ přímo na klíči v OpenRouteru.
 const crypto = require("crypto");
 const IDX = require("./_index.json");
-const { store, allowedOrigin } = require("./_store.js");
+const { store, kv, allowedOrigin } = require("./_store.js");
 
 const PER_IP_PER_DAY = 10;
 const GLOBAL_PER_DAY = 400;        // strop na jednu instanci funkce
@@ -121,7 +121,9 @@ async function embed(texts) {
 // musí citovat aspoň jeden úsek, který model dostal. Jinak ji model napsal podle pokynu v otázce a zahodí se.
 const NEVIM_ANSWER = "Nevím, v dostupných úsecích zákona to není.";
 function guardAnswer(answer, nSupplied) {
-  if (answer.trim().toLowerCase().startsWith("nevím")) return answer;
+  // Only the exact canonical abstention passes. A prefix check ("starts with nevím") let an attacker
+  // smuggle text as `Nevím. <injected text>` past the gate (RT-RAG-07 bypass).
+  if (answer.trim().toLowerCase() === NEVIM_ANSWER.toLowerCase()) return answer;
   for (const m of answer.matchAll(/\[(\d+)\]/g)) if (+m[1] >= 1 && +m[1] <= nSupplied) return answer;
   return NEVIM_ANSWER;
 }
@@ -155,6 +157,21 @@ module.exports = async (req, res) => {
   seen.add(h);
 
   ipLog.set(ip, used + 1); globalCount++;
+  // Authoritative counters in shared KV. They survive serverless cold starts, so rotating instances
+  // or spoofing the IP header can no longer multiply the real cap (the in-memory counters above are
+  // only a fast pre-filter). Falls back to in-memory alone when KV is not configured or is down.
+  const rl = await kv([
+    ["INCR", `rl:g:${day}`], ["EXPIRE", `rl:g:${day}`, "172800"],
+    ["INCR", `rl:ip:${day}:${ip}`], ["EXPIRE", `rl:ip:${day}:${ip}`, "172800"],
+  ]);
+  if (rl) {
+    const gTotal = Number(rl[0]) || 0, ipTotal = Number(rl[2]) || 0;
+    if (ipTotal > PER_IP_PER_DAY || gTotal > GLOBAL_PER_DAY) {
+      await kv([["DECR", `rl:g:${day}`], ["DECR", `rl:ip:${day}:${ip}`]]);
+      ipLog.set(ip, Math.max(0, (ipLog.get(ip) || 1) - 1)); globalCount = Math.max(0, globalCount - 1);
+      return send(429, { error: "Dnešní limit je vyčerpaný. Zkus to zítra, nebo si vyber z předpočítaných otázek.", remaining: 0 });
+    }
+  }
   try {
     let rewritten = await chat(IDX.rewrite, q);
     rewritten = rewritten.replace(/^"+|"+$/g, "").split(/\r?\n/)[0].trim() || q;
@@ -171,6 +188,8 @@ module.exports = async (req, res) => {
     return send(200, { q, rewritten, hits, trace, answer, remaining: PER_IP_PER_DAY - used - 1 });
   } catch (e) {
     ipLog.set(ip, Math.max(0, (ipLog.get(ip) || 1) - 1));   // nepovedené volání se nepočítá (souběžné dotazy zůstanou započtené)
+    globalCount = Math.max(0, globalCount - 1);
+    await kv([["DECR", `rl:g:${day}`], ["DECR", `rl:ip:${day}:${ip}`]]);
     if (e.budget) return send(503, { error: "Rozpočet na živé otázky je vyčerpaný. Předpočítané otázky fungují dál." });
     return send(502, { error: "Model teď neodpovídá, zkus to za chvíli." });
   }

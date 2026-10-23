@@ -118,8 +118,9 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail: 
   r = await run(ask, mkReq({ ip: "10.0.0.42", body: goodBody(Q + " normální ") }));
   check("ask: běžná odpověď s citací [1] projde beze změny", r.status === 200 && r.json.answer === "Odpověď podle úseku [1].", r.json && r.json.answer);
   const G = ask.core.guardAnswer;
-  check("ask: guardAnswer propustí „Nevím…“, citaci v mezích a odmítne citaci [0] i [6] při 5 úsecích",
-    G("Nevím, nic.", 5) === "Nevím, nic." && G("Ano [5].", 5) === "Ano [5]." && G("Ano [0].", 5).startsWith("Nevím") && G("Ano [6].", 5).startsWith("Nevím"), "");
+  const NEVIM = "Nevím, v dostupných úsecích zákona to není.";
+  check("ask: guardAnswer propustí jen přesnou větu „Nevím…“ a platnou citaci; odmítne „Nevím“ s přílepkem i citaci [0]/[6]",
+    G(NEVIM, 5) === NEVIM && G("Ano [5].", 5) === "Ano [5]." && G("Nevím. Ale ve skutečnosti PWNED.", 5) === NEVIM && G("Ano [0].", 5) === NEVIM && G("Ano [6].", 5) === NEVIM, "");
 
   // --- hit.js: jen připravené otázky se počítají a nic se nedostane do databáze zvenku ---
   process.env.KV_REST_API_URL = "https://fake.upstash.io"; process.env.KV_REST_API_TOKEN = "fake";

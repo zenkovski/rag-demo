@@ -20,4 +20,21 @@ async function store(cmds) {
   } catch {}
 }
 
-module.exports = { store, allowedOrigin };
+// Like store(), but returns the pipeline results (array, one per command) so callers can read
+// counters. Returns null when KV is not configured or the call fails, so the caller falls back.
+async function kv(cmds) {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const tok = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !tok) return null;
+  try {
+    const r = await Promise.race([
+      fetch(url + "/pipeline", { method: "POST", headers: { Authorization: `Bearer ${tok}` }, body: JSON.stringify(cmds) }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("kv timeout")), 1500)),
+    ]);
+    if (!r || !r.ok) return null;
+    const data = await r.json();                       // Upstash: [{ result: ... }, ...]
+    return Array.isArray(data) ? data.map(x => x && x.result) : null;
+  } catch { return null; }
+}
+
+module.exports = { store, kv, allowedOrigin };
