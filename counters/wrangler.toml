@@ -1,0 +1,10 @@
+name = "rag-counters"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rag-counters"
+database_id = "53cb1492-e2d9-40d8-919a-1e10311b2460"

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EMB_MODEL_V1 = "intfloat/multilingual-e5-base"   # v1: lokálně přes sentence-transformers (Hugging Face)
 EMB_MODEL = "intfloat/multilingual-e5-large"     # v2: přes OpenRouter API, aby stejný model běžel i na webu
 LLM_MODEL = "deepseek/deepseek-v4.1-flash"       # přes OpenRouter, ~0,05 $ / 1M vstupních tokenů (přepis, výběr, soudce)
+OLLAMA_MODELS = {"deepseek/deepseek-v4.1-flash": "deepseek-v4.1-flash", "deepseek/deepseek-v4-pro": "deepseek-v4-pro:0813"}  # názvy na Ollama Cloud (klíč cache zůstává podle původního názvu)
 ANSWER_MODEL = "deepseek/deepseek-v4-pro"        # v3.1: odpověď píše silnější model (levný říkal zbytečně „nevím“)
 TOP_K = 5                                        # kolik úseků dostane model jako podklad
 MODES = ("dense", "dense_large", "hybrid", "hybrid_rewrite", "hybrid_rerank")   # v1 = dense, v2 = hybrid_rewrite, v3 = hybrid_rerank
@@ -300,7 +301,7 @@ def _llm_cache_put(key, entry):
         os.replace(tmp, LLM_CACHE)
 
 def llm(system, user, model=None, reasoning=True):
-    """Jedno volání jazykového modelu přes OpenRouter. Klíč se čte z .env (nikdy není v kódu).
+    """Jedno volání jazykového modelu: Ollama Cloud (je-li OLLAMA_API_KEY), jinak OpenRouter. Klíč se čte z .env (nikdy není v kódu).
     reasoning=False vypne skryté přemýšlení modelu (v3): stejná úloha za ~1/10 času i ceny."""
     import time, hashlib, requests
     from dotenv import load_dotenv
@@ -316,13 +317,23 @@ def llm(system, user, model=None, reasoning=True):
         return cache[key]["text"], cache[key]["usage"]
     if offline():
         raise OfflineCacheMiss(f"odpověď modelu {model} chybí v cache (jiný vstup než při měření)")
-    body = {"model": model, "temperature": 0,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-    if not reasoning:
-        body["reasoning"] = {"enabled": False}
+    ollama_key = os.environ.get("OLLAMA_API_KEY")   # přednostně Ollama Cloud, OpenRouter je záloha
+    # strop výstupu (jen v těle požadavku, do klíče cache nejde); při zapnutém přemýšlení se do něj počítá i ono
+    max_tokens = 16000 if reasoning else 4000
+    if ollama_key:
+        url, key_value, provider = "https://ollama.com/v1/chat/completions", ollama_key, "Ollama"
+        body = {"model": OLLAMA_MODELS.get(model, model.split("/")[-1]), "temperature": 0, "max_tokens": max_tokens,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        if not reasoning:
+            body["reasoning_effort"] = "none"
+    else:
+        url, key_value, provider = "https://openrouter.ai/api/v1/chat/completions", os.environ["OPENROUTER_API_KEY"], "OpenRouter"
+        body = {"model": model, "temperature": 0, "max_tokens": max_tokens,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        if not reasoning:
+            body["reasoning"] = {"enabled": False}
     for attempt in range(8):                       # přetížení / limit -> počkej a zkus znovu
-        r = requests.post("https://openrouter.ai/api/v1/chat/completions", timeout=300, json=body,
-                          headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"})
+        r = requests.post(url, timeout=300, json=body, headers={"Authorization": f"Bearer {key_value}"})
         data = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
         if r.status_code == 429 or r.status_code >= 500 or "error" in data:   # chyba může přijít i s kódem 200
             time.sleep(min(15 * (attempt + 1), 60))
@@ -332,7 +343,7 @@ def llm(system, user, model=None, reasoning=True):
         COST += usage.get("cost") or 0
         _llm_cache_put(key, {"text": text, "usage": usage})
         return text, usage
-    raise RuntimeError(f"OpenRouter: {r.status_code} {r.text[:200]}")
+    raise RuntimeError(f"{provider}: {r.status_code} {r.text[:200]}")
 
 SYSTEM = """Jsi asistent, který odpovídá na otázky o českém pracovním právu: zákoník práce, zákon o zaměstnanosti, zákon o nemocenském pojištění a nařízení vlády o překážkách v práci.
 Pravidla:

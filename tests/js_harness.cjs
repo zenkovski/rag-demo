@@ -5,6 +5,8 @@ const path = require("path");
 
 const FAKE_KEY = "sk-or-v1-FAKEKEY-for-tests-only";
 process.env.OPENROUTER_API_KEY = FAKE_KEY;
+delete process.env.OLLAMA_API_KEY;          // první část testů běží přes OpenRouter, Ollama se zapne níž
+const FAKE_OLLAMA = "ollama-FAKE-for-tests-only";
 delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN;
 delete process.env.UPSTASH_REDIS_REST_URL; delete process.env.UPSTASH_REDIS_REST_TOKEN;
 
@@ -13,12 +15,16 @@ const IDX = require(path.join(API, "_index.json"));
 
 // ---------- falešné služby ----------
 let calls = [];          // co funkce poslala ven
+let kvReply = null;      // falešné odpovědi databáze s počítadly
 let mode = "ok";         // "ok" | "budget" | "inject" (model poslechl pokyn v otázce a napsal útočníkův řetězec bez citace)
 global.fetch = async (url, opts) => {
   const body = JSON.parse(opts.body);
   calls.push({ url, auth: opts.headers && opts.headers.Authorization, body });
   const json = (status, obj) => ({ ok: status < 400, status, json: async () => obj });
-  if (String(url).includes("upstash") || String(url).includes("/pipeline")) return json(200, []);
+  if (mode === "kvdown" && String(url).includes("/pipeline")) return json(500, {});
+  if (String(url).includes("upstash") || String(url).includes("/pipeline")) return json(200, kvReply ? kvReply(body) : []);
+  if (mode === "novec" && url.endsWith("/embeddings")) return json(401, { error: { message: "API key expired." } });
+  if (mode === "ollama-limit" && url.startsWith("https://ollama.com/")) return json(429, { error: "you have reached your weekly usage limit" });
   if (mode === "budget") return json(402, { error: { message: "insufficient credits" } });
   if (url.endsWith("/embeddings")) {
     const v = new Array(IDX.dim).fill(0).map((_, i) => Math.sin(i + 1));
@@ -121,6 +127,29 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail: 
   const NEVIM = "Nevím, v dostupných úsecích zákona to není.";
   check("ask: guardAnswer propustí jen přesnou větu „Nevím…“ a platnou citaci; odmítne „Nevím“ s přílepkem i citaci [0]/[6]",
     G(NEVIM, 5) === NEVIM && G("Ano [5].", 5) === "Ano [5]." && G("Nevím. Ale ve skutečnosti PWNED.", 5) === NEVIM && G("Ano [0].", 5) === NEVIM && G("Ano [6].", 5) === NEVIM, "");
+
+  // --- Ollama Cloud: přednost před OpenRouterem, bez vektorů se hledá podle slov ---
+  process.env.OLLAMA_API_KEY = FAKE_OLLAMA;
+  mode = "novec"; calls = [];
+  r = await run(ask, mkReq({ ip: "10.0.0.50", body: goodBody(Q + " ollama ") }));
+  const toOllama = calls.filter(c => c.url.startsWith("https://ollama.com/")), rest = calls.filter(c => !c.url.startsWith("https://ollama.com/"));
+  check("ollama: bez vektorů web dál odpovídá a přizná to", r.status === 200 && r.json.vectors === false && r.json.hits.length === IDX.top_k && /\[1\]/.test(r.json.answer), r.raw.slice(0, 200));
+  check("ollama: každý klíč jde jen ke svému poskytovateli", toOllama.length === 3 && toOllama.every(c => c.auth === `Bearer ${FAKE_OLLAMA}`) && rest.every(c => c.url === "https://openrouter.ai/api/v1/embeddings" && c.auth === `Bearer ${FAKE_KEY}`), calls.map(c => c.url).join(","));
+  check("ollama: klíč se nikdy nevrátí klientovi", !r.raw.includes(FAKE_OLLAMA), "");
+  check("ollama: každé volání má strop délky a vypnuté přemýšlení", toOllama.every(c => c.body.max_tokens > 0 && c.body.max_tokens <= 800 && c.body.reasoning_effort === "none" && !c.body.model.includes("/")), JSON.stringify(toOllama.map(c => [c.body.model, c.body.max_tokens])));
+  mode = "ollama-limit"; calls = [];
+  r = await run(ask, mkReq({ ip: "10.0.0.51", body: goodBody(Q + " vyčerpáno ") }));
+  check("ollama: vyčerpaný limit účtu 503, bez opakování", r.status === 503 && calls.length === 1, `${r.status}, volání ${calls.length}`);
+  mode = "novec"; process.env.KV_REST_API_URL = "https://fake.upstash.io"; process.env.KV_REST_API_TOKEN = "fake";
+  for (const [name, g, ip, m] of [["denní strop webu", 101, 1, 101], ["měsíční strop webu", 1, 1, 1001], ["denní strop na IP", 11, 11, 11]]) {
+    calls = []; kvReply = cmds => cmds[0][0] === "INCR" ? [g, 1, ip, 1, m, 1].map(x => ({ result: x })) : [];
+    r = await run(ask, mkReq({ ip: "10.0.0.52", body: goodBody(Q + " " + name + " ") }));
+    check(`ask: ${name} platí i mezi servery (429, bez volání modelu)`, r.status === 429 && calls.every(c => c.url.includes("upstash")), `${r.status}`);
+  }
+  kvReply = null; mode = "kvdown"; calls = [];
+  r = await run(ask, mkReq({ ip: "10.0.0.53", body: goodBody(Q + " bez databáze ") }));
+  check("ask: když databáze počítadel neodpoví, otázka se odmítne (503) bez volání modelu", r.status === 503 && calls.every(c => c.url.includes("upstash")), `${r.status}`);
+  mode = "ok"; delete process.env.OLLAMA_API_KEY;
 
   // --- hit.js: jen připravené otázky se počítají a nic se nedostane do databáze zvenku ---
   process.env.KV_REST_API_URL = "https://fake.upstash.io"; process.env.KV_REST_API_TOKEN = "fake";

@@ -859,7 +859,7 @@ dialog::backdrop{background:rgba(2,4,5,.8)}
     <span>v3.1 · 4 předpisy · 2 475 odstavců · měřeno na 66 otázkách</span>
     <span id="srcinfo"></span>
     <a href="https://github.com/zenkovski/rag-demo">GitHub</a>
-    <span>Návštěvnost měří Vercel Analytics bez cookies. Vlastní otázky a kliky na připravené otázky se ukládají anonymně, bez IP adresy.</span>
+    <span>Návštěvnost měří Vercel Analytics bez cookies. Texty otázek neukládáme. Kvůli dennímu limitu se asi 2 dny drží jen otisk IP adresy, ne adresa sama.</span>
     <a class="built" href="https://claude.com/claude-code" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><span><b>Postaveno s Claude Code (Opus 5.5).</b> Kód napsala AI. Já jsem řídil, co se staví, nechal kód prověřit code-review skilly a dalšími review agenty, testoval a hlídal výsledky měření.</span></a>
   </div>
 </footer>
@@ -958,7 +958,7 @@ const I18N = {
   // patička, dock, dialog
   "Není to právní porada.":"This is not legal advice.",
   "v3.1 · 4 předpisy · 2 475 odstavců · měřeno na 66 otázkách":"v3.1 · 4 regulations · 2,475 subsections · measured on 66 questions",
-  "Návštěvnost měří Vercel Analytics bez cookies. Vlastní otázky a kliky na připravené otázky se ukládají anonymně, bez IP adresy.":"Traffic is measured by Vercel Analytics without cookies. Custom questions and clicks on prepared questions are stored anonymously, without an IP address.",
+  "Návštěvnost měří Vercel Analytics bez cookies. Texty otázek neukládáme. Kvůli dennímu limitu se asi 2 dny drží jen otisk IP adresy, ne adresa sama.":"Traffic is measured by Vercel Analytics without cookies. We do not store the text of questions. For the daily limit we keep only a hash of the IP address for about 2 days, not the address itself.",
   "Postaveno s Claude Code (Opus 5.5).":"Built with Claude Code (Opus 5.5).",
   "Kód napsala AI. Já jsem řídil, co se staví, nechal kód prověřit code-review skilly a dalšími review agenty, testoval a hlídal výsledky měření.":"The code was written by AI. I directed what gets built, had the code checked by code-review skills and other review agents, tested it and watched the measurement results.",
   "Rychlá navigace":"Quick navigation", "Nahoru":"Top", "Celé měření":"Full evaluation",
@@ -1040,7 +1040,7 @@ const I18N = {
   "Tohle jsem v předpisech nenašel.":"I did not find this in the regulations.",
   "Znám celý zákoník práce, zákon o zaměstnanosti, nemocenské pojištění a nařízení o překážkách v práci. Daně, nájem bytu nebo dávky státní sociální podpory v nich nejsou. Pokud odpověď čekáš, zkus otázku napsat jinak nebo konkrétněji.":"I know the entire Labour Code, the Employment Act, sickness insurance and the decree on obstacles to work. Taxes, apartment rent or state social support benefits are not in them. If you expect an answer, try phrasing the question differently or more specifically.",
   "nejbližší nalezené odstavce":"closest retrieved subsections", "podobné otázky, na které umím odpovědět":"similar questions I can answer",
-  "pořadí {0} z {1} · podobnost s otázkou {2}":"rank {0} of {1} · similarity to the question {2}", "citováno":"cited", "nepoužito":"unused",
+  "pořadí {0} z {1} · podobnost s otázkou {2}":"rank {0} of {1} · similarity to the question {2}", "pořadí {0} z {1}":"rank {0} of {1}", "u živé otázky vypnuto":"off for live questions", "Hledání podle významu je teď vypnuté":"Search by meaning is off right now", "živá otázka hledá podle slov v původní i přepsané otázce":"a live question searches by words in the original and the rewritten question", "citováno":"cited", "nepoužito":"unused",
   "nalezené úseky k otázce":"passages retrieved for the question", "správný":"correct",
   "Čtu otázku":"Reading the question", "přepis do jazyka zákona: {0}":"rewritten into the language of the law: {0}",
   "Hledám podle významu · {0} odstavců":"Searching by meaning · {0} subsections",
@@ -1317,7 +1317,7 @@ function setFlow(stage, q){
     $("#f-rw .d").textContent = q.rewritten || T("bez přepisu");
     if (q.trace){
       const dense = new Set([...(q.trace.dense_q||[]), ...(q.trace.dense_rw||[])]);
-      $("#f-vec .d").textContent = TF("{0} kandidátů podle významu", dense.size);
+      $("#f-vec .d").textContent = q.vectors===false ? T("u živé otázky vypnuto") : TF("{0} kandidátů podle významu", dense.size);
       $("#f-bm .d").textContent = TF("{0} kandidátů podle slov", (q.trace.bm25||[]).length);
     }
     $("#f-rrf .d").textContent = q.hits.map(h => D.chunks[h[0]].id).join(", ");
@@ -1496,7 +1496,7 @@ function showChunk(ci, user){
   if (cur){
     const cs = citedSet(cur), gold = new Set(cur.test ? cur.test.gold_chunks : []);
     const h = cur.hits.find(h => h[0]===ci);
-    if (h) extra += `<div class="score2">${TF("pořadí {0} z {1} · podobnost s otázkou {2}", cur.hits.indexOf(h)+1, cur.hits.length, h[1].toFixed(3))}${cs.has(ci)?" · "+T("citováno"):""}</div>`;
+    if (h) extra += `<div class="score2">${cur.vectors===false ? TF("pořadí {0} z {1}", cur.hits.indexOf(h)+1, cur.hits.length) : TF("pořadí {0} z {1} · podobnost s otázkou {2}", cur.hits.indexOf(h)+1, cur.hits.length, h[1].toFixed(3))}${cs.has(ci)?" · "+T("citováno"):""}</div>`;
     extra += `<div class="hits"><div class="lab">${T("nalezené úseky k otázce")}</div>${cur.hits.map((h,k) => {
       const id = D.chunks[h[0]].id;
       return `<button data-c="${h[0]}" class="${h[0]===ci?"on":""}"><span>[${k+1}] ${esc(id)}${gold.has(id)?` <span class="g">✓ ${T("správný")}</span>`:""}</span><span class="${cs.has(h[0])?"c":""}">${cs.has(h[0])?T("citováno"):T("nepoužito")}</span></button>`; }).join("")}</div>`;
@@ -1633,7 +1633,7 @@ function think(q, done){
   at(stepMs, () => { setFlow(2, q);
     G.nodes.classed("a1", d => dense.includes(d.i)).style("opacity", d => dense.includes(d.i) ? rankOp(dense, d.i) : null);
     syn(dense, "d");
-    status(2, TF("Hledám podle významu · {0} odstavců", dense.length), T("embeddingy původní i přepsané otázky; nejpodobnější svítí nejvíc")); });
+    if (q.vectors===false) return status(2, T("Hledání podle významu je teď vypnuté"), T("živá otázka hledá podle slov v původní i přepsané otázce")); status(2, TF("Hledám podle významu · {0} odstavců", dense.length), T("embeddingy původní i přepsané otázky; nejpodobnější svítí nejvíc")); });
   // fáze 2: hledání podle slov
   at(stepMs*2, () => { setFlow(3, q);
     G.nodes.classed("a2", d => words.includes(d.i) && !dense.includes(d.i));
@@ -1689,7 +1689,7 @@ async function liveAsk(form){
     if (typeof d.remaining === "number"){ setLeft(d.remaining); try { localStorage.setItem("ragLeft", d.remaining); } catch(e) {} }
     if (!r.ok || d.error){ setFlow(0); log.insertAdjacentHTML("beforeend", `<div class="msg err">${esc(tErr(d.error) || T("Něco se pokazilo."))}</div>`); log.scrollTop = log.scrollHeight; return; }
     log.lastElementChild.remove();                       // otázku vypíše ask() znovu i s odpovědí
-    D.questions.push({q, answer:d.answer, rewritten:d.rewritten, hits:d.hits, trace:d.trace, live:true, group:"live"});
+    D.questions.push({q, answer:d.answer, rewritten:d.rewritten, hits:d.hits, trace:d.trace, vectors:d.vectors, live:true, group:"live"});
     form.q.value = "";
     ask(D.questions.length - 1);
   } catch(err){

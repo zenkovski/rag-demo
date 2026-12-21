@@ -1,13 +1,16 @@
 // Živá otázka: stejný postup jako tools/rag.py (přepis -> e5-large + BM25 -> RRF -> odpověď s citacemi).
-// Klíč je jen v proměnné prostředí OPENROUTER_API_KEY na Vercelu, nikdy v kódu ani na stránce.
-// Ochrana proti spamu: 10 otázek na IP za den, malý výpočetní test (proof of work), délka otázky,
-// kontrola původu požadavku. Nejtvrdší pojistka je limit 0,75 $ přímo na klíči v OpenRouteru.
+// Klíče jsou jen v proměnných prostředí na Vercelu, nikdy v kódu ani na stránce. Texty píše Ollama Cloud
+// (OLLAMA_API_KEY), bez ní OpenRouter. Vektory umí jen OpenRouter; když nejdou, hledá se jen podle slov (BM25).
+// Ochrana proti zneužití: 10 otázek na IP za den, strop pro celý web za den i za měsíc, malý výpočetní test
+// (proof of work), délka otázky, kontrola původu, strop délky každé odpovědi modelu.
+// Klíč Ollamy nemá vlastní útratový limit, proto jsou stropy tady přísné.
 const crypto = require("crypto");
 const IDX = require("./_index.json");
-const { store, kv, allowedOrigin } = require("./_store.js");
+const { store, kv, kvConfigured, allowedOrigin } = require("./_store.js");
 
 const PER_IP_PER_DAY = 10;
-const GLOBAL_PER_DAY = 400;        // strop na jednu instanci funkce
+const GLOBAL_PER_DAY = 100;        // strop pro celý web za den
+const GLOBAL_PER_MONTH = 1000;     // strop pro celý web za měsíc (počítá se ve společném KV)
 const POW_ZEROS = "0000";          // sha256 musí začínat 4 nulami (~65 000 pokusů v prohlížeči)
 const MAX_LEN = 300;
 
@@ -56,13 +59,16 @@ function rrf(rankings, k = 60) {
   for (const r of rankings) r.forEach((i, rank) => sc.set(i, (sc.get(i) || 0) + 1 / (k + rank + 1)));
   return [...sc.entries()].sort((a, b) => b[1] - a[1]);
 }
-function search(qVec, rwVec, rewritten) {
-  const d = cosineAll(qVec);
-  const steps = { dense_q: top(d), dense_rw: top(cosineAll(rwVec)), bm25: top(bm25(rewritten)) };
-  const fused = rrf([steps.dense_q, steps.dense_rw, steps.bm25]);
+const N_CAND_WORDS = 40;           // bez vektorů dostane model víc kandidátů (měřeno na data/testset.json: 19/19 místo 15/19)
+function search(qVec, rwVec, rewritten, q) {
+  // bez vektorů (qVec === null) zůstane hledání podle slov, a to v původní i přepsané otázce
+  const d = qVec ? cosineAll(qVec) : new Float64Array(N);
+  const steps = { dense_q: qVec ? top(d) : [], dense_rw: qVec ? top(cosineAll(rwVec)) : [], bm25: top(bm25(rewritten)) };
+  const fused = rrf(qVec ? [steps.dense_q, steps.dense_rw, steps.bm25] : [steps.bm25, top(bm25(q))]);
+  const nCand = qVec ? IDX.n_cand : N_CAND_WORDS;
   const trace = Object.fromEntries(Object.entries(steps).map(([k, v]) => [k, v.slice(0, 20)]));
-  trace.fused = fused.slice(0, IDX.n_cand).map(([i, s]) => [i, Math.round(s * 1e5) / 1e5]);
-  return { d, fused, trace };
+  trace.fused = fused.slice(0, nCand).map(([i, s]) => [i, Math.round(s * 1e5) / 1e5]);
+  return { d, fused, trace, nCand };
 }
 // v3: LLM vybere z 20 kandidátů ty, které k odpovědi patří (shodné s rag.rerank / rag.parse_pick)
 function rerankPrompt(q, rewritten, cands) {
@@ -94,27 +100,41 @@ function finalHits(d, fused, picked) {
   return withRefs(order.slice(0, IDX.top_k)).map(i => [i, Math.round(d[i] * 1000) / 1000]);
 }
 
-// ---------- OpenRouter ----------
-async function call(path, body) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const r = await fetch("https://openrouter.ai/api/v1/" + path, {
+// ---------- modely ----------
+const OLLAMA_MODELS = { "deepseek/deepseek-v4.1-flash": "deepseek-v4.1-flash", "deepseek/deepseek-v4-pro": "deepseek-v4-pro:0813" };
+async function call(url, key, body, attempts = 3) {
+  const host = new URL(url).hostname;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const r = await fetch(url, {
       method: "POST", body: JSON.stringify(body),
-      headers: { "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`, "Content-Type": "application/json",
+      headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json",
                  "HTTP-Referer": "https://lukas-rag.vercel.app", "X-Title": "rag-demo" } });
     const data = await r.json().catch(() => ({}));
     if (r.ok && !data.error) return data;
-    if (r.status === 402 || (data.error && /credit|limit/i.test(data.error.message || ""))) throw Object.assign(new Error("budget"), { budget: true });
-    if (r.status !== 429 && r.status < 500 && !data.error) throw new Error(`OpenRouter ${r.status}`);
-    await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
+    const msg = typeof data.error === "string" ? data.error : (data.error && data.error.message) || "";
+    if (r.status === 402 || /credit|usage limit|insufficient/i.test(msg)) throw Object.assign(new Error("budget"), { budget: true });
+    if (r.status !== 429 && r.status < 500 && !(r.ok && data.error)) throw new Error(`${host} ${r.status}`);
+    if (attempt < attempts - 1) await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
   }
-  throw new Error("OpenRouter nedostupný");
+  throw new Error(`${host} nedostupný`);
 }
-// reasoning vypnutý jako v rag.py (v3): bez skrytého přemýšlení je odpověď ~10× rychlejší a levnější
-const chat = async (system, user, model = IDX.llm) => (await call("chat/completions", { model, temperature: 0, reasoning: { enabled: false },
-  messages: [{ role: "system", content: system }, { role: "user", content: user }] })).choices[0].message.content.trim();
-async function embed(texts) {
-  const data = await call("embeddings", { model: IDX.emb_model, input: texts });
-  return data.data.map(d => { const v = Float64Array.from(d.embedding); const n = Math.hypot(...v); return v.map(x => x / n); });
+// Skryté přemýšlení je vypnuté jako v rag.py (v3): odpověď je ~10× rychlejší a levnější. maxTokens = pojistka proti nekonečné odpovědi.
+async function chat(system, user, maxTokens, model = IDX.llm) {
+  const body = { temperature: 0, max_tokens: maxTokens, messages: [{ role: "system", content: system }, { role: "user", content: user }] };
+  const data = process.env.OLLAMA_API_KEY
+    ? await call("https://ollama.com/v1/chat/completions", process.env.OLLAMA_API_KEY, { ...body, model: OLLAMA_MODELS[model], reasoning_effort: "none" })
+    : await call("https://openrouter.ai/api/v1/chat/completions", process.env.OPENROUTER_API_KEY, { ...body, model, reasoning: { enabled: false } });
+  return data.choices[0].message.content.trim();
+}
+async function embed(texts) {   // null = vektory teď nejdou, hledá se jen podle slov
+  if (!process.env.OPENROUTER_API_KEY) return null;
+  try {
+    const data = await call("https://openrouter.ai/api/v1/embeddings", process.env.OPENROUTER_API_KEY, { model: IDX.emb_model, input: texts }, 1);
+    return data.data.map(d => { const v = Float64Array.from(d.embedding); const n = Math.hypot(...v); return v.map(x => x / n); });
+  } catch (e) {
+    if (e.budget && !process.env.OLLAMA_API_KEY) throw e;
+    return null;
+  }
 }
 
 // Výstupní brána (RT-RAG-07), stejné pravidlo jako answer_checks.enforce_citation: odpověď, která není „nevím“,
@@ -159,40 +179,47 @@ module.exports = async (req, res) => {
   ipLog.set(ip, used + 1); globalCount++;
   // Authoritative counters in shared KV. They survive serverless cold starts, so rotating instances
   // or spoofing the IP header can no longer multiply the real cap (the in-memory counters above are
-  // only a fast pre-filter). Falls back to in-memory alone when KV is not configured or is down.
+  // only a fast pre-filter). When KV is configured but does not answer, the question is refused: no
+  // counter, no paid model call. Without KV (local run, tests) only the in-memory counters apply.
+  const month = day.slice(0, 7), undo = () => kv([["DECR", `rl:g:${day}`], ["DECR", `rl:ip:${day}:${ip}`], ["DECR", `rl:m:${month}`]]);
   const rl = await kv([
     ["INCR", `rl:g:${day}`], ["EXPIRE", `rl:g:${day}`, "172800"],
     ["INCR", `rl:ip:${day}:${ip}`], ["EXPIRE", `rl:ip:${day}:${ip}`, "172800"],
+    ["INCR", `rl:m:${month}`], ["EXPIRE", `rl:m:${month}`, "3456000"],
   ]);
+  if (!rl && kvConfigured()) {
+    ipLog.set(ip, Math.max(0, (ipLog.get(ip) || 1) - 1)); globalCount = Math.max(0, globalCount - 1);
+    return send(503, { error: "Živé otázky teď nejdou, zkus to za chvíli. Předpočítané otázky fungují dál." });
+  }
   if (rl) {
-    const gTotal = Number(rl[0]) || 0, ipTotal = Number(rl[2]) || 0;
-    if (ipTotal > PER_IP_PER_DAY || gTotal > GLOBAL_PER_DAY) {
-      await kv([["DECR", `rl:g:${day}`], ["DECR", `rl:ip:${day}:${ip}`]]);
+    const gTotal = Number(rl[0]) || 0, ipTotal = Number(rl[2]) || 0, mTotal = Number(rl[4]) || 0;
+    if (ipTotal > PER_IP_PER_DAY || gTotal > GLOBAL_PER_DAY || mTotal > GLOBAL_PER_MONTH) {
+      await undo();
       ipLog.set(ip, Math.max(0, (ipLog.get(ip) || 1) - 1)); globalCount = Math.max(0, globalCount - 1);
       return send(429, { error: "Dnešní limit je vyčerpaný. Zkus to zítra, nebo si vyber z předpočítaných otázek.", remaining: 0 });
     }
   }
   try {
-    let rewritten = await chat(IDX.rewrite, q);
+    let rewritten = await chat(IDX.rewrite, q, 200);
     rewritten = rewritten.replace(/^"+|"+$/g, "").split(/\r?\n/)[0].trim() || q;
-    const [qVec, rwVec] = await embed([`query: ${q}`, `query: ${rewritten}`]);
-    const { d, fused, trace } = search(qVec, rwVec, rewritten);
-    const cands = fused.slice(0, IDX.n_cand).map(([i]) => i);
-    const picked = withOdst1(parsePick(await chat(IDX.rerank, rerankPrompt(q, rewritten, cands)), cands.length).map(j => cands[j]), cands);
+    const [qVec, rwVec] = await embed([`query: ${q}`, `query: ${rewritten}`]) || [null, null];
+    const { d, fused, trace, nCand } = search(qVec, rwVec, rewritten, q);
+    const cands = fused.slice(0, nCand).map(([i]) => i);
+    const picked = withOdst1(parsePick(await chat(IDX.rerank, rerankPrompt(q, rewritten, cands), 60), cands.length).map(j => cands[j]), cands);
     trace.rerank = picked;
     const hits = finalHits(d, fused, picked);
     const ctx = hits.map(([i], n) => `[${n + 1}] ${IDX.chunks[i].id} (${IDX.chunks[i].title}${IDX.chunks[i].note || ""}): ${IDX.chunks[i].text}`).join("\n\n");
-    let answer = await chat(IDX.system, `Úseky zákona:\n\n${ctx}\n\nOtázka: ${q}`, IDX.llm_answer);   // v3.1: odpověď píše silnější model
+    let answer = await chat(IDX.system, `Úseky zákona:\n\n${ctx}\n\nOtázka: ${q}`, 800, IDX.llm_answer);   // v3.1: odpověď píše silnější model
     answer = guardAnswer(answer.replace(/【(\d+)】/g, "[$1]"), hits.length);
     await store([["LPUSH", "rag:live", JSON.stringify({ t: new Date().toISOString(), q, nevim: answer.startsWith("Nevím") })], ["LTRIM", "rag:live", "0", "4999"]]);
-    return send(200, { q, rewritten, hits, trace, answer, remaining: PER_IP_PER_DAY - used - 1 });
+    return send(200, { q, rewritten, hits, trace, answer, vectors: !!qVec, remaining: PER_IP_PER_DAY - used - 1 });
   } catch (e) {
     ipLog.set(ip, Math.max(0, (ipLog.get(ip) || 1) - 1));   // nepovedené volání se nepočítá (souběžné dotazy zůstanou započtené)
     globalCount = Math.max(0, globalCount - 1);
-    await kv([["DECR", `rl:g:${day}`], ["DECR", `rl:ip:${day}:${ip}`]]);
+    await undo();
     if (e.budget) return send(503, { error: "Rozpočet na živé otázky je vyčerpaný. Předpočítané otázky fungují dál." });
     return send(502, { error: "Model teď neodpovídá, zkus to za chvíli." });
   }
 };
 module.exports.config = { maxDuration: 60 };
-module.exports.core = { guardAnswer, tokens, bm25, top, rrf, search, rerankPrompt, parsePick, withOdst1, withRefs, finalHits, N };
+module.exports.core = { guardAnswer, tokens, bm25, top, rrf, search, rerankPrompt, parsePick, withOdst1, withRefs, finalHits, chat, N };

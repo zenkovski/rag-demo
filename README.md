@@ -73,7 +73,7 @@ Measured on **134 questions the system was never tuned on** (sets v4 + v5, froze
 | Correct answers, judged against hand-checked gold answers | **108 / 112** (0.91–0.99) |
 | "I don't know" when the law has no answer | **21 / 22** (0.78–0.99) |
 
-Honest scope: in this run the LLM steps (rewrite, pick, answer) were done by **Claude Sonnet with the same prompts**, not by the DeepSeek models of the live site, to spend no API credits; questions and judges are also Claude, with a 15-answer spot check. Without any LLM, the `fast` search alone finds the gold paragraph in the top 5 for 101/112. Older measurements (66 questions, ablations with p-values) are in [docs/benchmark-results.md](docs/benchmark-results.md); method in [docs/evaluation-methodology.md](docs/evaluation-methodology.md); known failures in [docs/failure-gallery.md](docs/failure-gallery.md); limits in [docs/limitations.md](docs/limitations.md).
+Honest scope: in this run the LLM steps (rewrite, pick, answer) were done by **Claude Sonnet with the same prompts**, not by the DeepSeek models of the live site, to spend no API credits; questions and judges are also Claude, with a 15-answer spot check. Questions typed into the **live site** are currently searched by words only (105 / 112 for the same measure, see [limitations](docs/limitations.md)). Without any LLM, the `fast` search alone finds the gold paragraph in the top 5 for 101/112. Older measurements (66 questions, ablations with p-values) are in [docs/benchmark-results.md](docs/benchmark-results.md); method in [docs/evaluation-methodology.md](docs/evaluation-methodology.md); known failures in [docs/failure-gallery.md](docs/failure-gallery.md); limits in [docs/limitations.md](docs/limitations.md).
 
 ## How it works
 

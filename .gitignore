@@ -10,3 +10,5 @@ PLAN.md
 .pytest_cache/
 results/runs/
 results/security-*.json
+.wrangler/
+.dev.vars

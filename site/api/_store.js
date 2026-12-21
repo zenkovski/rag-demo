@@ -29,7 +29,7 @@ async function kv(cmds) {
   try {
     const r = await Promise.race([
       fetch(url + "/pipeline", { method: "POST", headers: { Authorization: `Bearer ${tok}` }, body: JSON.stringify(cmds) }),
-      new Promise((_, rej) => setTimeout(() => rej(new Error("kv timeout")), 1500)),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("kv timeout")), 4000)),
     ]);
     if (!r || !r.ok) return null;
     const data = await r.json();                       // Upstash: [{ result: ... }, ...]
@@ -37,4 +37,6 @@ async function kv(cmds) {
   } catch { return null; }
 }
 
-module.exports = { store, kv, allowedOrigin };
+const kvConfigured = () => !!((process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL) && (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN));
+
+module.exports = { store, kv, kvConfigured, allowedOrigin };

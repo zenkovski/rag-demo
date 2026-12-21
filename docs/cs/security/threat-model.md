@@ -10,18 +10,18 @@ Související: [testy](../../../tests/test_security.py) · [živá sada injekcí
 
 | # | Aktivum | Proč na něm záleží |
 |---|---|---|
-| A1 | OpenRouter API klíč a jeho rozpočet (limit 0,75 $, ke dni 9. 10. 2026 zbývá ~0,09 $) | únik = cizí útrata; vyčerpání = demo přestane odpovídat |
+| A1 | Klíč Ollama Cloud (nemá vlastní útratový limit, stropy jsou v ask.js) a klíč OpenRouteru (jen embeddingy) | únik = cizí čerpání účtu; vyčerpání = demo přestane odpovídat |
 | A2 | Správnost odpovědí | lidé mohou věřit nesprávné právní informaci |
 | A3 | Dostupnost živého dema | je to ukázka pro zaměstnavatele |
-| A4 | Otázky návštěvníků (ukládají se do Upstash Redis) | volný text může obsahovat osobní údaje |
-| A5 | Přístup do Upstash a Vercelu (tokeny) | zápis do databáze, nasazení |
+| A4 | Otázky návštěvníků (neukládají se, jdou jen poskytovateli modelu) a otisky IP adres v počítadle (asi 2 dny) | volný text může obsahovat osobní údaje |
+| A5 | Přístup do počítadla na Cloudflare a do Vercelu (tokeny) | zápis do databáze, nasazení |
 | A6 | Zdrojové texty zákonů | veřejné, důvěrnost nehraje roli; záleží na **celistvosti** (kdo je změní, změní odpovědi) |
 
 ## 2. Hranice důvěry
 
 ```
-prohlížeč (nedůvěryhodný) ──► Vercel funkce ask.js / hit.js ──► OpenRouter (cizí služba, dostane text otázky)
-                                    │                         └► Upstash Redis (počítadla, vlastní otázky)
+prohlížeč (nedůvěryhodný) ──► Vercel funkce ask.js / hit.js ──► Ollama Cloud / OpenRouter (cizí služby, dostanou text otázky)
+                                    │                         └► Cloudflare D1 (počítadla)
                                     └► _index.json (zmrazená data zákonů, součást nasazení)
 výstup modelu = NEDŮVĚRYHODNÝ (může obsahovat cokoli, i HTML)
 ```
@@ -38,7 +38,7 @@ Důvěryhodné: kód funkce, zmrazená data, systémový prompt. Nedůvěryhodn�
 | T4 | **Izolace tenantů** | Neexistují tenanti ani uživatelé. | – | Neřešeno záměrně. Nepředstírám multi-tenant systém, který neexistuje. |
 | T5 | **Únik tajemství** | Klíč jen v proměnné prostředí na Vercelu a v lokálním `.env` (v `.gitignore`). Nasazuje se jen složka `site/`. Odpověď funkce klíč nikdy nevrací. | `test_no_secrets_in_tracked_files` (vzory klíčů ve všech sledovaných souborech), `test_env_example_has_no_value`, harness: klíč se neobjeví v odpovědi ani v ničem, co jde klientovi; jde jen na `openrouter.ai` v hlavičce. | Model klíč nikdy nedostane, takže ho nemůže vyzradit. Nasazuje se jen složka `site/`; že v ní ani jinde ve sledovaných souborech žádné tajemství není, hlídá test. Nepokrývá soubory mimo git (lokální `.env` a `.tmp/`). |
 | T6 | **Zneužití nástrojů agenta** | Žádný agent ani nástroje neexistují. | – | N/A. |
-| T7 | **Denial-of-wallet** (cizí útrata) | 10 otázek na IP a den, strop 400 na instanci funkce, proof of work (4 nuly SHA-256, 1–3 s v prohlížeči), 300 znaků, vypnuté skryté přemýšlení modelu (cena), **pevný limit 0,75 $ přímo na klíči u poskytovatele** (nejtvrdší pojistka). | Harness: 11. otázka z jedné IP → 429 a **žádné volání modelu**; stejný proof of work podruhé → 400; jedna otázka = právě 4 volání modelu; neúspěšné volání se do limitu nepočítá. `test_worst_case_daily_cost_fits_into_key_limit`: 400 × 0,00112 $ = 0,45 $. | Počítadla jsou **v paměti funkce**, ne v databázi: víc instancí = víc povolených otázek. Útočník s mnoha IP a výpočtem může vyčerpat zbývajících ~0,09 $ za den. Peníze jsou chráněné (strop je tvrdý), dostupnost ne: web pak ukáže „Rozpočet na živé otázky je vyčerpaný“. |
+| T7 | **Denial-of-wallet** (cizí útrata) | 10 otázek na IP a den, strop 100 za den a 1 000 za měsíc pro celý web, strop délky každé odpovědi modelu, proof of work (4 nuly SHA-256, 1–3 s v prohlížeči), 300 znaků, vypnuté skryté přemýšlení modelu (cena), klíč Ollamy **nemá vlastní útratový limit**, proto jsou stropy ve funkci nejtvrdší pojistka. | Harness: 11. otázka z jedné IP → 429 a **žádné volání modelu**; stejný proof of work podruhé → 400; jedna otázka = právě 4 volání modelu; neúspěšné volání se do limitu nepočítá. `test_worst_case_daily_cost_fits_into_key_limit`: 100 × 0,00112 $ = 0,11 $. | Počítadla jsou společná pro všechny instance (Cloudflare Worker a D1, složka `counters/`); 60 souběžných dotazů dalo 60 různých čísel. Když počítadlo neodpoví, otázka se odmítne (503) bez volání modelu. Útočník s mnoha IP a výpočtem může stále vyčerpat denní strop 100 otázek: útrata je omezená, dostupnost živých otázek ne. |
 | T8 | **Škodlivý vstup a výstup (XSS)** | Odpověď modelu se před vykreslením escapuje (`esc`) a až potom se dělá tučné písmo, zalomení a tlačítka citací. | `test_rendered_answer_cannot_inject_html` spouští **skutečný kód** `esc()` a `fmt()` z `site/index.html` na 5 škodlivých řetězcích. Mutační kontrola: po rozbití `esc` test selže. | **Opraveno v kódu 21. 10. 2026 (RT-RAG-03), zatím nenasazeno:** `site/vercel.json` posílá Content-Security-Policy (skripty jen `'self'`, dva SHA-256 hashe inline skriptů, cdnjs a unpkg; žádné `unsafe-inline`/`unsafe-eval` pro skripty; `connect-src 'self'`; `frame-ancestors 'none'`), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`. Zbývá: `style-src` musí mít `'unsafe-inline'` (atributy `style=`) a skripty z CDN jsou povolené podle hostitele, ne přes SRI (T12). Ověření: `python tools/csp_check.py`. |
 | T9 | **Zneužití analytiky** (`hit.js`) | **Nalezeno při auditu:** `hit.js` zapisoval do Redisu libovolný řetězec z požadavku (stačí padělaná hlavička `Origin`), šlo ho zaplnit unikátními klíči. Oprava: počítají se jen otázky ze seznamu připravených (`site/api/_presets.json`, generuje `tools/make_presets.py`). | Harness: cizí řetězec se do databáze nezapíše, připravená otázka ano. | **Opraveno a nasazeno** na živý web 16. 10. 2026 (ověřeno: neznámá otázka vrátí 204 a neuloží se). |
 | T10 | **Padělání původu požadavku** | Hlavičky `Origin` a `x-rag-client` jdou padělat z jakéhokoli skriptu. Neberu je jako ochranu, jen jako filtr nejjednodušších robotů. Skutečnou ochranou jsou proof of work, limity a rozpočet. | Harness: cizí původ → 403 (ověřuje, že filtr dělá, co dělá, ne že je neprolomitelný). | Viz T7. |
@@ -51,7 +51,7 @@ Důvěryhodné: kód funkce, zmrazená data, systémový prompt. Nedůvěryhodn�
 
 - **Chování modelu pod útokem.** Viz T1. Připravená je sada a spouštěč (`tools/security_eval.py --live`), čeká na samostatný klíč s rozpočtem.
 - Žádný penetrační test, žádné skenování závislostí (zranitelnosti knihoven nejsou zkontrolované).
-- Rate limit se testoval na jedné instanci funkce. Chování víc instancí na Vercelu se nezkoušelo.
+- Společné počítadlo se testovalo souběžnými dotazy přímo, ne přes víc instancí funkce na Vercelu najednou.
 - Autorizace je ověřená jen na úrovni hledání nad zmrazenými daty, ne na reálném systému s uživateli.
 
 ## 5. Jak se to udržuje

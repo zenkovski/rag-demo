@@ -210,7 +210,8 @@ def test_worst_case_daily_cost_fits_into_key_limit():
     base = json.loads((ROOT / "results" / "baseline.json").read_text(encoding="utf-8"))
     per_question = base["ops"]["cost_per_question_usd"]["v3"]
     worst = daily * per_question
-    assert (per_ip, daily, max_len) == (10, 400, 300)
+    monthly = int(re.search(r"GLOBAL_PER_MONTH = (\d+)", src).group(1))
+    assert (per_ip, daily, monthly, max_len) == (10, 100, 1000, 300)
     assert worst < 0.75, f"{daily} otázek × {per_question} $ = {worst:.2f} $ nad limitem klíče"
     assert per_ip < daily
 

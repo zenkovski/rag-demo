@@ -89,7 +89,7 @@ Kde se řetěz přerušil, říká [galerie chyb](docs/cs/failure-gallery.md): A
 | `tools/rag.py` | celý postup: embeddingy, BM25, RRF, výběr, odpověď |
 | `tools/rag_langchain.py` | stejný postup v LangChainu (LCEL) |
 | `tools/evaluate.py` | měření na 66 otázkách → `RESULTS.md` |
-| `tools/stats.py` | co lidi na webu hledali (anonymní záznam v Upstash Redis) |
+| `tools/stats.py` | co lidi na webu hledali (jen s připojeným Upstash Redis; živý web teď otázky neukládá) |
 | `tools/rerank_compare.py` | výběr přes LLM proti cross-encoderu (zdarma, z cache) |
 | `tools/experiments.py`, `replay.py`, `metrics.py` | ablace, metriky s intervaly, záznam o běhu, `--check` pro CI |
 | `tools/diagnose.py`, `answer_checks.py`, `make_docs.py` | kategorie selhání, kontrola citací a čísel, generování dokumentů |
@@ -136,7 +136,7 @@ Podrobně: [security/threat-model.md](docs/cs/security/threat-model.md) (14 hroz
 
 - API klíč je jen v proměnné prostředí na Vercelu a v lokálním `.env` (v `.gitignore`).
 - Max 10 otázek na IP za den. Prohlížeč musí vyřešit proof of work (malý výpočet, 1–3 s), aby roboti nemohli posílat hromadné dotazy.
-- Klíč má v OpenRouteru pevný limit 0,75 $. Celý projekt stál asi 0,66 $.
+- Živé otázky jdou přes Ollama Cloud a hledají jen podle slov, viz [omezení](docs/cs/limitations.md). Stropy: 10 otázek na IP za den, 100 za den a 1 000 za měsíc pro celý web. Hlídá je společné počítadlo (`counters/`, Cloudflare Worker a D1); když neodpoví, živá otázka se odmítne.
 
 ## Omezení
 
