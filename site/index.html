@@ -20,49 +20,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <script defer src="/_vercel/insights/script.js"></script>
+<!-- kit:head -->
+<script>(()=>{let p="14";try{p=new URLSearchParams(location.search).get("paleta")||localStorage.getItem("paleta")||p}catch(e){}
+if(!/^(14|30|31|1)$/.test(p))p="14";const r=document.documentElement;r.dataset.paleta=p;r.toggleAttribute("data-plain",p==="30"||p==="31")})()</script>
+<!-- /kit:head -->
 <style>
 :root{
-  /* paleta 14 „Bright Leaf + Emerald Green“: klid (výchozí) */
-  --bg:#040a0b; --bg-2:#071113; --panel:#0c191b; --panel-2:#102124; --line:#182b2e; --line-2:#21393d;
-  --text:#e6f1ec; --soft:#b5c8c2; --muted:#7e958f; --faint:#4e6460;
-  --accent:#CDFF9B; --accent-rgb:205 255 155; --accent-2:#a5d86f; --accent-hi:#ddffbb; --accent-ink:#142a05;
-  --ice:#9fd8e0; --ice-rgb:159 216 224; --bg-rgb:4 10 11; --aur2:40 140 120; --aur3:60 120 90; --tint-rgb:32 61 67;
-  --grid-rgb:150 190 180; --wire:#244043; --link:#14262a; --near:#2b4519;
-  --bad:#f6a77f; --bad-rgb:246 167 127; --bad-dim:rgb(var(--bad-rgb) / .12);
-  --glow:rgb(var(--accent-rgb) / .35); --accent-dim:rgb(var(--accent-rgb) / .10);
+  --bad-dim:rgb(var(--bad-rgb) / .12); --accent-dim:rgb(var(--accent-rgb) / .10);
   --r:14px; --r-sm:9px;
   --display:"Bricolage Grotesque",system-ui,sans-serif; --sans:"Onest",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
-}
-/* paleta 30 „Papír“: světlá, teplý papír + tmavě smaragdové zvýraznění */
-:root[data-paleta="30"]{
-  color-scheme:light;
-  --bg:#f5f2ec; --bg-2:#eeeae2; --panel:#fffdf9; --panel-2:#f4f0e8; --line:#e2dccf; --line-2:#d3ccbd;
-  --text:#1c1a17; --soft:#3d3933; --muted:#6c665c; --faint:#9d968a;
-  --accent:#0f7a5c; --accent-rgb:15 122 92; --accent-2:#0b6049; --accent-hi:#13926e; --accent-ink:#ffffff;
-  --ice:#2f6aa3; --ice-rgb:47 106 163; --bg-rgb:245 242 236; --aur2:120 200 170; --aur3:225 205 170; --tint-rgb:226 232 224;
-  --grid-rgb:70 65 55; --wire:#c4bcab; --link:#e4ded2; --near:#cfe6da;
-  --bad:#c2410c; --bad-rgb:194 65 12;
-  --glow:rgb(var(--accent-rgb) / .18);
-}
-/* Papír: bílé obrysy a průhlednost dělané pro tmavé pozadí převrátit */
-:root[data-paleta="30"] .node:hover,:root[data-paleta="30"] .node.gold,:root[data-paleta="30"] .node.sel{stroke:var(--text)}
-:root[data-paleta="30"] .src .hits .g{color:var(--accent)}
-:root[data-paleta="30"] .dimmed .node:not(.hit):not(.near):not(.a1):not(.a2):not(.a3){opacity:.38}
-/* paleta 1 „Charcoal Navy + Sandy Tan + Steel Blue“: teplá */
-:root[data-paleta="1"]{
-  --bg:#0b0b10; --bg-2:#0f0f15; --panel:#15141b; --panel-2:#1b1a23; --line:#25242f; --line-2:#33313f;
-  --text:#eeedf2; --soft:#c3c1cc; --muted:#8c8a98; --faint:#5a5866;
-  --accent:#E19C63; --accent-rgb:225 156 99; --accent-2:#c9834a; --accent-hi:#ecb68a; --accent-ink:#2a1607;
-  --ice:#8BA5BE; --ice-rgb:139 165 190; --bg-rgb:11 11 16; --aur2:139 165 190; --aur3:110 80 140; --tint-rgb:39 38 46;
-  --grid-rgb:175 170 195; --wire:#363444; --link:#1f1e28; --near:#4a2f18;
-  --bad:#ff6f86; --bad-rgb:255 111 134;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);position:relative;color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:96px}
+body{margin:0;background:var(--bg);position:relative;color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 .wrap{max-width:1480px;margin:0 auto;padding:0 24px}
@@ -102,20 +74,8 @@ a{color:inherit}
 .logo .m{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(140deg,var(--accent),var(--accent-2));color:var(--accent-ink);font-size:15px;box-shadow:0 0 18px var(--glow)}
 .nav a.l,.nav button.l{font-size:13.5px;color:var(--soft);text-decoration:none;background:none;border:0;padding:7px 12px;border-radius:999px}
 .nav a.l:hover,.nav button.l:hover{background:var(--panel-2);color:var(--text)}
-.pal{position:relative;margin-left:4px}
-.pal > button{display:flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:999px;padding:6px 10px;font-size:13px;color:var(--soft)}
-.pal > button:hover{color:var(--text);border-color:rgb(var(--accent-rgb) / .5)}
-.sw{display:inline-flex}
-.sw i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--bg);margin-left:-4px}
-.sw i:first-child{margin-left:0}
-.pal .menu{position:absolute;right:0;top:calc(100% + 8px);background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:6px;min-width:320px;box-shadow:0 20px 50px rgba(0,0,0,.6);display:none}
-.pal.open .menu{display:block}
-.pal .menu button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:9px;padding:8px 10px;text-align:left;font-size:13.5px;color:var(--soft)}
-.pal .menu button:hover{background:var(--panel-2);color:var(--text)}
-.pal .menu button.on{background:var(--panel-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
-.pal .menu small{display:block;font-size:11px;color:var(--muted)}
 .nav .gh{display:flex;align-items:center;gap:6px;background:var(--text);color:var(--bg);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;text-decoration:none;margin-left:6px}
-.nav .gh:hover{background:#fff}
+.nav .gh:hover{background:var(--soft)}
 .langbtn{display:flex;align-items:center;justify-content:center;margin-left:4px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:999px;padding:6px 11px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--soft)}
 .langbtn:hover{color:var(--text);border-color:rgb(var(--accent-rgb) / .5)}
 .langnote{max-width:640px;margin:-8px auto 26px;padding:10px 16px;border:1px solid rgb(var(--accent-rgb) / .35);background:rgb(var(--accent-rgb) / .08);border-radius:14px;font-size:13.5px;line-height:1.55;color:var(--soft)}
@@ -125,8 +85,8 @@ a{color:inherit}
 
 /* ---------- úvod s aurorou ---------- */
 .hero{position:relative;overflow:hidden;margin-top:-62px;padding:150px 0 70px;isolation:isolate}
-.aurora{position:absolute;inset:-20% -10% 0;z-index:-2;filter:blur(60px);opacity:.75}
-.aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.aurora{position:absolute;inset:-20% -10% 0;z-index:-2;opacity:.62}
+.aurora i{position:absolute;border-radius:50%}
 .aurora i:nth-child(1){width:52vw;height:38vw;left:8%;top:-6%;background:radial-gradient(closest-side,rgb(var(--accent-rgb) / .38),transparent)}
 .aurora i:nth-child(2){width:46vw;height:34vw;right:4%;top:2%;background:radial-gradient(closest-side,rgb(var(--aur2) / .38),transparent)}
 .aurora i:nth-child(3){width:40vw;height:26vw;left:34%;top:18%;background:radial-gradient(closest-side,rgb(var(--aur3) / .30),transparent)}
@@ -155,11 +115,6 @@ a{color:inherit}
 .askbig .qa{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;color:var(--accent);background:rgb(var(--accent-rgb) / .1);border:1px solid rgb(var(--accent-rgb) / .35);cursor:pointer;transition:background .2s,transform .2s}
 .askbig .qa:hover{background:rgb(var(--accent-rgb) / .2);transform:rotate(-8deg)}
 .askbig .qa:disabled{opacity:.6;cursor:default}
-@media (prefers-reduced-motion:no-preference){
-  .askbig .qa{animation:qapulse 2.6s ease-in-out infinite}
-  .askbig form:focus-within .qa,.askbig .qa:hover,.askbig .qa:disabled{animation:none}
-  @keyframes qapulse{50%{box-shadow:0 0 0 5px rgb(var(--accent-rgb) / .12),0 0 18px rgb(var(--accent-rgb) / .25)}}
-}
 .askbig input[name=q]{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--text);font:inherit;font-size:17px;padding:12px 4px}
 .askbig input[name=q]::placeholder{color:var(--faint)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -327,10 +282,6 @@ details.v1 .old{margin-top:6px;font-size:13px;color:var(--muted);background:var(
 .hsinfo b{color:var(--text);font-weight:600}
 .hsinfo ul{margin:0;padding-left:18px;display:grid;gap:5px}
 .hsinfo .t{display:block;font-family:var(--display);font-size:16px;font-weight:700;color:var(--accent);margin-bottom:4px}
-.built{display:inline-flex;align-items:center;gap:10px;text-decoration:none!important;color:var(--muted);border:1px solid var(--line-2);border-radius:12px;padding:8px 12px;background:var(--panel)}
-.built svg{width:20px;height:20px;flex:none}
-.built b{color:var(--text);font-weight:600}
-.built:hover{border-color:rgb(217 119 87 / .6)}
 .demonote{max-width:640px;margin:28px auto 0;text-align:center;font-size:14px;line-height:1.6;color:var(--muted)}
 .demonote b{color:var(--text);font-weight:600}
 .outside{margin-top:8px;font-size:12.5px;color:var(--muted);background:var(--bg);border:1px dashed var(--line-2);border-radius:10px;padding:9px 11px}
@@ -389,7 +340,9 @@ details.v1 .old{margin-top:6px;font-size:13px;color:var(--muted);background:var(
 .lbl{font-family:var(--mono);fill:var(--text);paint-order:stroke;stroke:var(--bg);pointer-events:none}
 .lbl.q{fill:var(--accent)}
 .zl{font-family:var(--mono);fill:var(--soft);paint-order:stroke;stroke:var(--bg);pointer-events:none}
-.dimmed .node:not(.hit):not(.near):not(.a1):not(.a2):not(.a3){opacity:.22}
+.dots path{fill:none;stroke-linecap:round;pointer-events:none}
+.dots{transition:opacity .4s}
+.dimmed .dots{opacity:.22}
 .dimmed .link{stroke-opacity:.35}
 @media (prefers-reduced-motion:no-preference){
   .node{transition:opacity .4s,fill .4s}
@@ -489,9 +442,6 @@ details.v1 .old{margin-top:6px;font-size:13px;color:var(--muted);background:var(
 @media (prefers-reduced-motion:no-preference){ .hwire{animation:dash 2.2s linear infinite} }
 
 /* ---------- patička + dock ---------- */
-footer{margin-top:90px;border-top:1px solid var(--line);padding:26px 0 30px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
-footer .wrap{display:flex;gap:18px;flex-wrap:wrap}
-footer strong{color:var(--bad);font-weight:500}
 .dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:flex-end;gap:6px;padding:8px;background:rgb(var(--bg-rgb) / .95);border:1px solid var(--line-2);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
 .dock a,.dock button{position:relative;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--panel-2);border:1px solid var(--line);color:var(--soft);font-size:21px;text-decoration:none;transition:width .18s,height .18s,background .18s,color .18s}
 .dock a:hover,.dock button:hover{width:54px;height:54px;color:var(--accent);background:var(--panel-2);border-color:rgb(var(--accent-rgb) / .4)}
@@ -579,7 +529,6 @@ dialog::backdrop{background:rgba(2,4,5,.8)}
   .two{grid-template-columns:1fr}
   .tbl .hide-m{display:none}
   .desk .quick{margin:0;border-radius:0;border-width:1px 0}
-  footer{padding-bottom:100px}
   .dock{bottom:10px;gap:4px;padding:6px}
   .dock a,.dock button{width:40px;height:40px;font-size:19px}
   .dock a:hover,.dock button:hover{width:40px;height:40px}
@@ -684,11 +633,12 @@ dialog::backdrop{background:rgba(2,4,5,.8)}
   .nav .logo .hide-m{display:inline!important;color:var(--muted);font-weight:600}
   .nav .pal{margin-left:0;order:2}
   .nav .langbtn{order:2;width:36px;height:36px;padding:0;margin:0;border-radius:50%;font-size:12px}
-  .nav .pal > button{width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}
   .nav .gh{order:3;width:36px;height:36px;padding:0;margin:0;justify-content:center;border-radius:50%;background:var(--panel-2);color:var(--text);border:1px solid var(--line-2);font-size:17px}
   .nav .gh:hover{background:var(--panel-2)}
   .nav a.l[href="#app"]{order:4;height:36px;display:inline-flex!important;align-items:center;padding:0 15px;font-size:13.5px}
-  .pal .menu{min-width:280px;right:-44px}
+  [data-plain] .nav a.l[href="#app"]{background:var(--text);color:var(--bg)}
+  [data-plain] .nav a.gh{background:var(--panel-2);color:var(--text);border-color:var(--line-2)}
+  .pal .menu{right:-44px}
   /* stack: váha uprostřed, kolem ní ikony v kruhu, po klepnutí popis pod kruhem */
   .hub{display:block;height:340px;padding:0}
   .hub .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:78px;height:78px;margin:0;font-size:34px;border-radius:20px}
@@ -705,6 +655,154 @@ dialog::backdrop{background:rgba(2,4,5,.8)}
   /* lichá poslední dlaždice ve stacku doprostřed na páteř */
 }
 @media (max-width:900px) and (prefers-reduced-motion:reduce){ .card,body.sheet .card{transition:none} }
+/* kit:css */
+/* Phosphor Icons (MIT), jen 45 použitých */
+@font-face{font-family:Phosphor;src:url(data:font/woff2;base64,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) format("woff2")}
+.ph{font-family:Phosphor!important;font-style:normal;font-weight:400;line-height:1;speak:never;-webkit-font-smoothing:antialiased}
+.ph-arrow-right::before{content:"\e06c"}.ph-arrows-out::before{content:"\e0a2"}.ph-books::before{content:"\e758"}.ph-brain::before{content:"\e74e"}.ph-briefcase::before{content:"\e0ee"}.ph-caret-down::before{content:"\e136"}.ph-chart-bar::before{content:"\e150"}.ph-chat-circle-dots::before{content:"\e16c"}.ph-chat-circle-text::before{content:"\e16e"}.ph-check::before{content:"\e182"}.ph-check-square-offset::before{content:"\e188"}.ph-circle-notch::before{content:"\eb44"}.ph-clock::before{content:"\e19a"}.ph-coins::before{content:"\e78e"}.ph-cube::before{content:"\e1da"}.ph-door-open::before{content:"\e7e6"}.ph-file-text::before{content:"\e23a"}.ph-gauge::before{content:"\e628"}.ph-git-merge::before{content:"\e280"}.ph-github-logo::before{content:"\e576"}.ph-graph::before{content:"\eb58"}.ph-hand-palm::before{content:"\e57e"}.ph-handshake::before{content:"\e582"}.ph-heartbeat::before{content:"\e2ac"}.ph-house::before{content:"\e2c2"}.ph-link-simple::before{content:"\e2e6"}.ph-list-checks::before{content:"\eadc"}.ph-magnifying-glass::before{content:"\e30c"}.ph-minus::before{content:"\e32a"}.ph-palette::before{content:"\e6c8"}.ph-paper-plane-right::before{content:"\e396"}.ph-play::before{content:"\e3d0"}.ph-plugs-connected::before{content:"\eb5a"}.ph-plus::before{content:"\e3d4"}.ph-question::before{content:"\e3e8"}.ph-quotes::before{content:"\e660"}.ph-scales::before{content:"\e750"}.ph-shield-check::before{content:"\e40c"}.ph-sparkle::before{content:"\e6a2"}.ph-stack::before{content:"\e466"}.ph-sun-horizon::before{content:"\e5b6"}.ph-text-aa::before{content:"\e6ee"}.ph-translate::before{content:"\e4a2"}.ph-user-check::before{content:"\eafa"}.ph-x::before{content:"\e4f6"}
+/* Vzhledy. 14 Smaragd (výchozí), 30 Papír, 31 Tmavý papír, 1 Písek. */
+:root{
+  color-scheme:dark;
+  --bg:#040a0b; --bg-2:#071113; --panel:#0c191b; --panel-2:#102124; --line:#182b2e; --line-2:#21393d;
+  --text:#e6f1ec; --soft:#b5c8c2; --muted:#7e958f; --faint:#4e6460;
+  --accent:#CDFF9B; --accent-rgb:205 255 155; --accent-2:#a5d86f; --accent-hi:#ddffbb; --accent-ink:#142a05;
+  --ice:#9fd8e0; --ice-rgb:159 216 224; --bg-rgb:4 10 11; --aur2:40 140 120; --aur3:60 120 90; --tint-rgb:32 61 67;
+  --grid-rgb:150 190 180; --wire:#244043; --link:#14262a; --near:#2b4519;
+  --bad:#f6a77f; --bad-rgb:246 167 127; --warn:#f2d479; --warn-rgb:242 212 121;
+  --glow:rgb(var(--accent-rgb) / .35);
+  --fur-a:#0b2620; --fur-b:#4f8f5a; --fur-c:#CDFF9B; --eye:#f4fbf6; --pupil:#06110f;
+}
+:root[data-paleta="1"]{
+  --bg:#0b0b10; --bg-2:#0f0f15; --panel:#15141b; --panel-2:#1b1a23; --line:#25242f; --line-2:#33313f;
+  --text:#eeedf2; --soft:#c3c1cc; --muted:#8c8a98; --faint:#5a5866;
+  --accent:#E19C63; --accent-rgb:225 156 99; --accent-2:#c9834a; --accent-hi:#ecb68a; --accent-ink:#2a1607;
+  --ice:#8BA5BE; --ice-rgb:139 165 190; --bg-rgb:11 11 16; --aur2:139 165 190; --aur3:110 80 140; --tint-rgb:39 38 46;
+  --grid-rgb:175 170 195; --wire:#363444; --link:#1f1e28; --near:#4a2f18;
+  --bad:#ff6f86; --bad-rgb:255 111 134; --warn:#f0cf7a; --warn-rgb:240 207 122;
+  --fur-a:#2a1a10; --fur-b:#a0683a; --fur-c:#f0b983; --eye:#fbf6f0; --pupil:#120c08;
+}
+:root[data-paleta="30"]{
+  color-scheme:light;
+  --bg:#ffffff; --bg-2:#fafafa; --panel:#ffffff; --panel-2:#f5f5f5; --line:#ebebeb; --line-2:#d9d9d9;
+  --text:#0a0a0a; --soft:#404040; --muted:#666666; --faint:#767676;
+  --accent:#0a0a0a; --accent-rgb:10 10 10; --accent-2:#404040; --accent-hi:#333333; --accent-ink:#ffffff; --head-2:#8a8a8a;
+  --ice:#6b6b6b; --ice-rgb:107 107 107; --bg-rgb:255 255 255; --tint-rgb:245 245 245;
+  --grid-rgb:0 0 0; --wire:#c4c4c4; --link:#e6e6e6; --near:#dcdcdc;
+  --bad:#c62828; --bad-rgb:198 40 40; --warn:#8a5a00; --warn-rgb:138 90 0;
+  --glow:transparent;
+  --fur-a:#000000; --fur-b:#1c1c1c; --fur-c:#5a5a5a; --eye:#ffffff; --pupil:#0a0a0a;
+}
+:root[data-paleta="31"]{
+  --bg:#0a0a0a; --bg-2:#0f0f0f; --panel:#121212; --panel-2:#1a1a1a; --line:#222222; --line-2:#333333;
+  --text:#fafafa; --soft:#c8c8c8; --muted:#929292; --faint:#757575;
+  --accent:#fafafa; --accent-rgb:250 250 250; --accent-2:#c8c8c8; --accent-hi:#ffffff; --accent-ink:#0a0a0a; --head-2:#808080;
+  --ice:#9a9a9a; --ice-rgb:154 154 154; --bg-rgb:10 10 10; --tint-rgb:26 26 26;
+  --grid-rgb:255 255 255; --wire:#3d3d3d; --link:#202020; --near:#3a3a3a;
+  --bad:#ff7b72; --bad-rgb:255 123 114; --warn:#e3b341; --warn-rgb:227 179 65;
+  --glow:transparent;
+  --fur-a:#2b2b2b; --fur-b:#a3a3a3; --fur-c:#ffffff; --eye:#0a0a0a; --pupil:#ffffff;
+}
+
+/* Papír a Tmavý papír: žádná záře, přechody ani mřížka. Plochy, čáry, text. */
+[data-plain] .bg{background:var(--bg)}
+[data-plain] .bg > *,[data-plain] .aurora,[data-plain] .tile::before,[data-plain] .graph::before{display:none}
+[data-plain] body *{text-shadow:none!important}
+[data-plain] :is(.app,.quick,.tile){background:var(--panel)}
+[data-plain] :is(.hub,.graph,.flow){background:var(--bg-2)}
+[data-plain] :is(.app,.go,.logo .m,.btn.primary,.fn.on,.fn.bad,.cat.on,.apphead .dot,.hub .core,.hub .it.on,.msg.bot,.feat .ic,.bar i,.gstatus .bars i,.q .dot,.qb .dot,.askbig form){box-shadow:none!important}
+[data-plain] .askbig form:focus-within{box-shadow:0 0 0 3px rgb(var(--accent-rgb) / .18)!important}
+[data-plain] :is(.nav .pill,.pal .menu,.dock,dialog){box-shadow:0 6px 24px rgb(0 0 0 / .1)}
+[data-plain] :is(.go,.btn.primary,.nav a.gh,.gh,.logo .m){background:var(--text);color:var(--bg);border-color:var(--text)}
+[data-plain] :is(.go,.btn.primary,.nav a.gh,.gh):hover{background:var(--soft);filter:none}
+[data-plain] :is(.node.hit,.node.a3,.qnode,.wire.on){filter:none}
+/* žádná barva navíc: druhá půlka nadpisu je šedá, upozornění taky. Červená zůstává jen u chyb. */
+[data-plain] :is(.hero h1,.sec h2) span{color:var(--head-2)}
+[data-plain] :is(.hero h1,.sec h2) :is(.cs,.en){color:inherit}
+[data-plain] :is(.warnline,.ft-n strong){color:var(--muted)}
+[data-plain] .ft-big:hover{color:var(--head-2)}
+[data-plain] .bar.v2 i{background:var(--accent)}
+[data-plain] .doc{background:var(--panel-2)}
+[data-paleta="30"] :is(.node:hover,.node.gold,.node.sel){stroke:var(--text)}
+[data-paleta="30"] .src .hits .g{color:var(--accent)}
+[data-paleta="30"] .dimmed .dots{opacity:.38}
+[data-paleta="30"] dialog::backdrop{background:rgb(0 0 0 / .45)}
+
+/* Menu vzhledů */
+.pal{position:relative;margin-left:4px}
+.pal > button{display:flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;color:var(--soft);cursor:pointer}
+.pal > button:hover{color:var(--text);border-color:var(--muted)}
+.sw{display:inline-flex;flex:none}
+.sw i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgb(128 128 128 / .55);margin-left:-3px}
+.sw i:first-child{margin-left:0}
+.pal .menu{position:absolute;right:0;top:calc(100% + 8px);z-index:5;background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:6px;min-width:200px;box-shadow:0 14px 40px rgb(0 0 0 / .45);display:none}
+.pal.open .menu{display:block}
+.pal .menu button,.ft-th button{display:flex;align-items:center;gap:10px;background:none;border:0;font:inherit;cursor:pointer;text-align:left;color:var(--soft)}
+.pal .menu button{width:100%;min-height:44px;border-radius:9px;padding:8px 10px;font-size:14px}
+.pal .menu button:hover{background:var(--panel-2);color:var(--text)}
+.pal .menu button[aria-checked=true]{background:var(--panel-2);color:var(--text);font-weight:600}
+@media (max-width:900px){.pal > button{min-width:36px;height:36px;padding:0 10px;justify-content:center}.pal .lb{display:none}}
+
+/* Patička */
+html[lang=en] :is(.ft,.pal) .cs,html:not([lang=en]) :is(.ft,.pal) .en{display:none!important}
+.ft{margin-top:clamp(72px,9vw,130px);border-top:1px solid var(--line-2);background:var(--bg);color:var(--soft);font:15px/1.5 var(--sans);overflow:hidden;position:relative}
+.ft-in{max-width:1480px;margin:0 auto;padding:clamp(36px,4.5vw,68px) clamp(16px,2.4vw,24px) 0}
+.ft-g{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr 1fr;gap:36px 28px}
+.ft h3{margin:0 0 10px;font:600 15px/1.4 var(--sans);letter-spacing:0;color:var(--text)}
+.ft-c{display:flex;flex-direction:column;align-items:flex-start}
+.ft-c a,.ft-th button{padding:6px 0;min-height:34px;color:var(--soft);text-decoration:none;font-size:15px}
+.ft-c a:hover,.ft-th button:hover{color:var(--text);text-decoration:underline;text-underline-offset:4px}
+.ft-c a[aria-current],.ft-th button[aria-checked=true]{color:var(--text);font-weight:600}
+.ft-me{text-align:center}
+.ft-me b{display:block;font:700 clamp(24px,2.1vw,32px)/1.1 var(--display);letter-spacing:-.02em;color:var(--text)}
+.ft-me span{display:block;margin:10px auto 0;max-width:26ch;color:var(--muted)}
+.ft-big{display:block;text-align:center;margin:clamp(34px,4.5vw,64px) 0 clamp(26px,3vw,44px);font:780 clamp(30px,8.7vw,136px)/1.12 var(--display);letter-spacing:-.045em;color:var(--text);text-decoration:none;white-space:nowrap;transition:color .2s}
+.ft-big:hover{color:var(--accent)}
+.ft-n{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;max-width:1080px;margin:0 auto;font-size:13px;color:var(--muted);text-align:center}
+.ft-n strong{color:var(--bad);font-weight:600}
+.ft-n a{color:var(--soft)}
+.ft .built{display:flex;gap:10px;align-items:flex-start;flex-basis:100%;max-width:760px;margin:12px auto 0;text-align:left;text-decoration:none;line-height:1.5;color:var(--muted)}
+.ft .built svg{width:20px;height:20px;flex:none}
+.ft .built b{color:var(--text);font-weight:600}
+.ft-pet{position:relative;width:min(760px,94vw);height:clamp(176px,22vw,270px);margin:clamp(22px,3vw,44px) auto 0}
+.ft-pet canvas{position:absolute;inset:0;width:100%;height:100%}
+.ft-eyes{position:absolute;left:0;right:0;top:36%;display:flex;justify-content:center;gap:clamp(10px,1.4vw,18px)}
+.ft-eyes i{display:grid;place-items:center;width:clamp(44px,5vw,66px);aspect-ratio:1;border-radius:50%;background:var(--eye)}
+.ft-eyes b{width:48%;aspect-ratio:1;border-radius:50%;background:var(--pupil)}
+@media (prefers-reduced-motion:no-preference){
+  .ft-pet.live .ft-eyes i{animation:ftblink 5.2s linear infinite}
+  @keyframes ftblink{0%,93%,100%{transform:none}96%{transform:scaleY(.06)}}
+}
+@media (max-width:900px){
+  .ft-g{grid-template-columns:1fr 1fr;gap:30px 20px}
+  .ft-me{grid-column:1/-1;order:-1}
+  .ft-c a,.ft-th button{min-height:44px;padding:10px 0}
+}
+
+/* Rychlá otázka: kroužky, které se rozbíhají od tlačítka. Jen transform a opacity. */
+.qa{position:relative}
+.askbig .qa,.livemini .qa{color:var(--accent);background:rgb(var(--accent-rgb) / .16);border:1.5px solid var(--accent)}
+.qa::before,.qa::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--accent);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .qa.ping::before,.qa.ping::after{animation:qaping 1.4s cubic-bezier(.2,.6,.3,1)}
+  .qa.ping::after{animation-delay:.35s}
+  @keyframes qaping{0%{transform:none;opacity:.9}100%{transform:scale(1.6);opacity:0}}
+  form:focus-within .qa::before,form:focus-within .qa::after,.qa:is(:hover,:disabled)::before,.qa:is(:hover,:disabled)::after{animation:none!important}
+}
+@media (prefers-reduced-motion:reduce){.qa::before{opacity:.35;inset:-5px}}
+
+/* Co není na obrazovce, to se nepočítá ani nekreslí. */
+.sec{content-visibility:auto;contain-intrinsic-size:auto 640px}
+.ft-in{content-visibility:auto;contain-intrinsic-size:auto 620px}
+
+/* Dotyk a malé displeje: pozadí stojí, žádné filtry. Staré telefony pak kreslí jen to, co se hýbe prstem. */
+@media (max-width:900px),(hover:none){
+  .bg .beam{display:none}
+  .bg .grid,.aurora i,.hwire{animation:none!important}
+  .qa::after{display:none}
+  .node,.dots{transition:none!important}
+  :is(.node.hit,.node.a3,.qnode,.wire.on){filter:none!important}
+}
+/* /kit:css */
 </style>
 </head>
 <body>
@@ -717,7 +815,7 @@ dialog::backdrop{background:rgba(2,4,5,.8)}
     <a class="l" href="#vysledky">Výsledky</a>
     <a class="l" href="#proc">Proč věřit</a>
     <a class="l" href="#stack">Stack</a>
-    <div class="pal" id="pal"><button id="palBtn" aria-haspopup="true" aria-expanded="false" title="Barevná paleta"><span class="sw" id="palSw"></span><span class="hide-m">Paleta</span></button><div class="menu" id="palMenu" role="menu"></div></div>
+    <div class="pal" id="pal"></div>
     <button class="langbtn" id="langBtn" type="button" title="Switch to English" aria-label="Switch to English">EN</button>
     <a class="gh" href="https://github.com/zenkovski/rag-demo"><i class="ph ph-github-logo"></i><span class="hide-m">GitHub</span></a>
   </div>
@@ -768,7 +866,7 @@ dialog::backdrop{background:rgba(2,4,5,.8)}
       <section class="chat">
         <div class="ph2"><span>Otázka a odpověď</span><span class="leftCount"></span></div>
         <div class="log" id="log">
-          <div class="intro" data-t="intro"><strong>Zeptej se vlastními slovy</strong>, nebo vyber připravenou otázku. U připravených je změřené, jestli je odpověď správně: zelená tečka = správně, oranžová = chyba. V mapě uprostřed uvidíš, jak asistent hledá.</div>
+          <div class="intro" data-t="intro"><strong>Zeptej se vlastními slovy</strong>, nebo vyber připravenou otázku. U připravených je změřené, jestli je odpověď správně: <span class="ok">●</span> = správně, <span class="bad">●</span> = chyba. V mapě uprostřed uvidíš, jak asistent hledá.</div>
         </div>
         <div class="ask">
           <div class="livemini">
@@ -813,7 +911,7 @@ dialog::backdrop{background:rgba(2,4,5,.8)}
       <div class="qgrid" id="qs"></div>
     </div></div>
     <details class="qnote" id="qnote"><summary>Jak číst barvy: <span class="ok">●</span> správně · <span class="bad">●</span> chyba · <span class="nvk">○</span> test „nevím“</summary><div>
-      <p data-t="qn1">Barva je výsledek <b>kontroly proti textu zákona</b>: zelená = odpověď je správně, oranžová = asistent se spletl. Prázdné kolečko je <b>test „nevím“</b>: otázka, na kterou zákony odpověď nemají (daně, nájem bytu…). Správně je přiznat, že neví, a nic si nevymyslet.</p>
+      <p data-t="qn1">Barva je výsledek <b>kontroly proti textu zákona</b>: <span class="ok">●</span> = odpověď je správně, <span class="bad">●</span> = asistent se spletl. Prázdné kolečko je <b>test „nevím“</b>: otázka, na kterou zákony odpověď nemají (daně, nájem bytu…). Správně je přiznat, že neví, a nic si nevymyslet.</p>
       <p data-t="qn2"><b>Proč tu nechávám chyby?</b> Aby bylo vidět, kde se asistent plete. Chyba vznikne v jednom ze dvou kroků: při <b>hledání</b> (nenašel správný odstavec) nebo při <b>čtení</b> (odstavec měl, ale špatně ho pochopil, třeba zaměnil mzdu a plat). U každé chyby uvidíš, kde se stala, a ten krok ve schématu zčervená.</p>
       <p data-t="qn3">Připravené otázky jsou předpočítané. Nic nestojí a nepočítají se do tvého limitu.</p>
     </div></details>
@@ -839,7 +937,7 @@ dialog::backdrop{background:rgba(2,4,5,.8)}
     <div class="feat"><div class="ic"><i class="ph ph-hand-palm"></i></div><h3>Řekne „nevím“</h3><p data-t="nvp">Když předpisy odpověď nemají (daně, rodičovský příspěvek, nájem bytu…), asistent to přizná. Měřím to zvlášť: <span id="nvStat"></span> otázek bez odpovědi.</p></div>
     <div class="feat"><div class="ic"><i class="ph ph-gauge"></i></div><h3>Měří se hledání i odpověď</h3><p>Zvlášť: jestli hledání najde správný paragraf, a jestli je odpověď správně. Tak vím, co opravovat.</p></div>
     <div class="feat"><div class="ic"><i class="ph ph-user-check"></i></div><h3>Soudce má dvojí kontrolu</h3><p>AI soudce je taky model a ve starší verzi přehlédl chybu (DPČ a „300 hodin“). Proto každý verdikt ještě ověřuje druhý model, Claude Opus 5.5, proti textu zákona, a já ho procházím a schvaluji. I u ukázek.</p></div>
-    <div class="feat"><div class="ic"><i class="ph ph-shield-check"></i></div><h3>Bez klíče na webu</h3><p>Klíč je jen na serveru, limit 10 otázek na IP a den, test proti robotům a pevný strop 0,75 $.</p></div>
+    <div class="feat"><div class="ic"><i class="ph ph-shield-check"></i></div><h3>Bez klíče na webu</h3><p>Klíč je jen na serveru, limit 10 otázek na IP a den, test proti robotům a pevný denní i měsíční strop.</p></div>
   </div>
 </section>
 
@@ -853,16 +951,119 @@ dialog::backdrop{background:rgba(2,4,5,.8)}
   <p class="demonote" data-t="demonote"><b>Je to ukázka.</b> 4 předpisy a 2 475 odstavců stačí, aby šlo poctivě změřit, jak dobře asistent hledá a odpovídá. Stejný postup zvládne i celou sbírku zákonů. Přibyla by jen databáze na vektory (pgvector nebo Qdrant) a automatická aktualizace při změně zákona.</p>
 </section>
 
-<footer>
-  <div class="wrap">
+<!-- kit:footer -->
+<footer class="ft">
+  <div class="ft-in">
+    <div class="ft-g">
+      <nav class="ft-c" aria-label="Projekty / Projects"><h3><span class="cs">Projekty</span><span class="en">Projects</span></h3><a href="https://lukas-rag.vercel.app/" data-site="https://lukas-rag.vercel.app/" aria-current="page"><span class="cs">RAG nad zákony</span><span class="en">RAG over Czech laws</span></a><a href="https://kontrola-faktur.web-ukazka.pages.dev/" data-site="https://kontrola-faktur.web-ukazka.pages.dev/"><span class="cs">Kontrola faktur</span><span class="en">Invoice checker</span></a><a href="https://red-team.web-ukazka.pages.dev/" data-site="https://red-team.web-ukazka.pages.dev/">AI Red-Team</a><a href="https://office-agent.web-ukazka.pages.dev/" data-site="https://office-agent.web-ukazka.pages.dev/">Office Agent</a></nav>
+      <nav class="ft-c" aria-label="GitHub"><h3><span class="cs">Kód</span><span class="en">Code</span></h3><a href="https://github.com/zenkovski/rag-demo">rag-demo</a><a href="https://github.com/zenkovski/kontrola-faktur">kontrola-faktur</a><a href="https://github.com/zenkovski/ai-red-team">ai-red-team</a><a href="https://github.com/zenkovski/office-agent">office-agent</a></nav>
+      <div class="ft-me"><b>Lukáš Procházka</b><span><span class="cs">Stavím AI aplikace. S testy a měřením.</span><span class="en">I build AI apps. Tested and measured.</span></span></div>
+      <nav class="ft-c" aria-label="Stránka / Page"><h3><span class="cs">Na stránce</span><span class="en">On this page</span></h3><a href="#app"><span class="cs">Vyzkoušet</span><span class="en">Try it</span></a><a href="#vysledky"><span class="cs">Výsledky</span><span class="en">Results</span></a><a href="#proc"><span class="cs">Proč věřit</span><span class="en">Why trust it</span></a><a href="#stack"><span class="cs">Z čeho je</span><span class="en">What it is built from</span></a></nav>
+      <div class="ft-c ft-th" role="group" aria-label="Vzhled / Theme"><h3><span class="cs">Vzhled</span><span class="en">Theme</span></h3></div>
+    </div>
+    <a class="ft-big" href="https://github.com/zenkovski">github.com/zenkovski</a>
+    <div class="ft-n">
+<!-- kit:notes -->
     <strong>Není to právní porada.</strong>
     <span>v3.1 · 4 předpisy · 2 475 odstavců · měřeno na 66 otázkách</span>
     <span id="srcinfo"></span>
-    <a href="https://github.com/zenkovski/rag-demo">GitHub</a>
     <span>Návštěvnost měří Vercel Analytics bez cookies. Texty otázek neukládáme. Kvůli dennímu limitu se asi 2 dny drží jen otisk IP adresy, ne adresa sama.</span>
     <a class="built" href="https://claude.com/claude-code" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><span><b>Postaveno s Claude Code (Opus 5.5).</b> Kód napsala AI. Já jsem řídil, co se staví, nechal kód prověřit code-review skilly a dalšími review agenty, testoval a hlídal výsledky měření.</span></a>
+<!-- /kit:notes -->
+    </div>
   </div>
+  <div class="ft-pet" aria-hidden="true"><canvas></canvas><div class="ft-eyes"><i><b></b></i><i><b></b></i></div></div>
 </footer>
+<script>
+(() => {
+  /* vzhledy: menu nahoře + přepínač v patičce */
+  const root = document.documentElement;
+  const LOOKS = [["14","Smaragd","Emerald","#0c191b","#CDFF9B"],["30","Papír","Paper","#ffffff","#0a0a0a"],
+                 ["31","Tmavý papír","Dark paper","#0a0a0a","#fafafa"],["1","Písek","Sand","#15141b","#E19C63"]];
+  const name = ([, cs, en]) => `<span class="cs">${cs}</span><span class="en">${en}</span>`;
+  const dots = ([,,, a, b]) => `<span class="sw"><i style="background:${a}"></i><i style="background:${b}"></i></span>`;
+  const pal = document.getElementById("pal"), foot = document.querySelector(".ft"), pet = foot.querySelector(".ft-pet");
+  const items = LOOKS.map(l => `<button type="button" role="menuitemradio" data-look="${l[0]}">${dots(l)}<span>${name(l)}</span></button>`).join("");
+  pal.innerHTML = `<button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Vzhled / Theme"><span id="palSw"></span><span class="lb"><span class="cs">Vzhled</span><span class="en">Theme</span></span></button><div class="menu" role="menu">${items}</div>`;
+  foot.querySelector(".ft-th").insertAdjacentHTML("beforeend", items);
+  const open = on => { pal.classList.toggle("open", on); pal.firstChild.setAttribute("aria-expanded", on); };
+  function mark() {
+    const id = root.dataset.paleta || "14", look = LOOKS.find(l => l[0] === id) || LOOKS[0];
+    document.getElementById("palSw").innerHTML = dots(look);
+    document.querySelectorAll("[data-look]").forEach(b => b.setAttribute("aria-checked", b.dataset.look === id));
+    const tc = document.querySelector("meta[name=theme-color]"); if (tc) tc.content = getComputedStyle(root).getPropertyValue("--bg").trim();
+    foot.querySelectorAll("a[data-site]").forEach(a => a.href = a.dataset.site + (id === "14" ? "" : "?paleta=" + id));
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-look]");
+    if (b) {
+      const id = b.dataset.look;
+      root.dataset.paleta = id; root.toggleAttribute("data-plain", id === "30" || id === "31");
+      try { localStorage.setItem("paleta", id); } catch (err) {}
+      mark(); open(false); if (drawn) fur();
+    } else open(pal.contains(e.target) && !pal.classList.contains("open"));
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
+
+  /* chlupáč: chlupy se nakreslí jednou, pak už se hýbou jen oči */
+  const cv = pet.querySelector("canvas"), eyes = [...pet.querySelectorAll(".ft-eyes i")], still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let drawn = 0, job = 0;
+  function fur() {
+    const w = pet.clientWidth, h = pet.clientHeight, small = matchMedia("(max-width:900px),(hover:none)").matches, d = Math.min(devicePixelRatio || 1, small ? 1.5 : 2), g = cv.getContext("2d"), st = getComputedStyle(root);
+    const rgb = v => { const n = parseInt(st.getPropertyValue(v).trim().slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+    const [A, B, C] = ["--fur-a", "--fur-b", "--fur-c"].map(rgb), mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+    drawn = w; cv.width = w * d; cv.height = h * d; g.scale(d, d); g.lineCap = "round";
+    const len = h * .15, cx = w / 2, rx = w / 2 - len * 1.05, ry = h - len * 1.05, n = Math.round(w * h / (small ? 26 : 17)), my = ++job;
+    g.fillStyle = `rgb(${A})`; g.beginPath(); g.ellipse(cx, h, rx, ry, 0, Math.PI, 2 * Math.PI); g.fill();
+    /* od okraje ke středu: každý chlup směřuje ven a překryje kořínky toho za ním */
+    let i = 0;
+    const part = () => {
+      if (my !== job) return;
+      const t0 = performance.now();
+      while (i < n && performance.now() - t0 < (small ? 3 : 7)) {
+        const r = Math.sqrt(1 - i++ / n), a = Math.PI * (1 + Math.random()), x = cx + Math.cos(a) * rx * r, y = h + Math.sin(a) * ry * r;
+        const dir = Math.atan2(Math.sin(a) * rx, Math.cos(a) * ry) + (Math.random() - .5) * .9, l = len * (.65 + Math.random() * .6);
+        const x2 = x + Math.cos(dir) * l, y2 = y + Math.sin(dir) * l + l * .12, bend = (Math.random() - .5) * l * .5;
+        const light = Math.max(0, Math.min(1, (1 - (y2 / h)) * .75 + (Math.random() - .45) * .7));
+        g.strokeStyle = `rgb(${light < .5 ? mix(A, B, light * 2) : mix(B, C, light * 2 - 1)})`; g.lineWidth = (small ? 1.5 : 1) + Math.random() * 1.3;
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + x2) / 2 + bend, (y + y2) / 2, x2, y2); g.stroke();
+      }
+      if (i < n) requestAnimationFrame(part);
+    };
+    part();
+  }
+  let on = false, raf = 0, aim = null, timer = 0;
+  const pos = eyes.map(() => [0, 0]);
+  function gaze() {
+    raf = 0; if (!on || !aim) return;
+    let moving = false;
+    const goal = eyes.map(e => { const r = e.getBoundingClientRect(), dx = aim[0] - r.left - r.width / 2, dy = aim[1] - r.top - r.height / 2, q = Math.hypot(dx, dy) || 1, m = Math.min(q / 5, r.width * .22); return [dx / q * m, dy / q * m]; });
+    goal.forEach((t, k) => { const p = pos[k], s = still ? 1 : .2; p[0] += (t[0] - p[0]) * s; p[1] += (t[1] - p[1]) * s;
+      if (Math.abs(t[0] - p[0]) + Math.abs(t[1] - p[1]) > .3) moving = true;
+      eyes[k].firstChild.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; });
+    if (moving) raf = requestAnimationFrame(gaze);
+  }
+  const look = (x, y) => { aim = [x, y]; if (on && !raf) raf = requestAnimationFrame(gaze); };
+  addEventListener("pointermove", e => look(e.clientX, e.clientY), {passive: true});
+  addEventListener("pointerdown", e => look(e.clientX, e.clientY), {passive: true});
+  new IntersectionObserver(([e]) => {
+    on = e.isIntersecting; pet.classList.toggle("live", on); clearInterval(timer);
+    /* bez myši se rozhlíží sám */
+    if (on && !still && matchMedia("(hover:none)").matches) timer = setInterval(() => look(Math.random() * innerWidth, Math.random() * innerHeight), 1900);
+    if (on) look(...(aim || [innerWidth / 2, 0]));
+  }).observe(pet);
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); fur(); } }, {rootMargin: "1200px"}); near.observe(pet);
+  addEventListener("resize", () => { if (drawn && Math.abs(pet.clientWidth - drawn) > 30) fur(); });
+  /* pulz tlačítka: puls, pauza, puls. Běží, jen když je tlačítko vidět */
+  document.querySelectorAll(".qa").forEach(b => {
+    let t = 0;
+    const beat = () => { b.classList.remove("ping"); void b.offsetWidth; b.classList.add("ping"); };
+    new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) { beat(); t = setInterval(beat, 2800); } }).observe(b);
+  });
+  mark();
+})();
+</script>
+<!-- /kit:footer -->
 
 <nav class="dock hide" aria-label="Rychlá navigace">
   <a href="#top"><i class="ph ph-house"></i><span class="tip">Nahoru</span></a>
@@ -907,7 +1108,7 @@ const I18N = {
   "Pracovní právo RAG":"Czech Labour Law RAG",
   "AI asistent nad 4 pracovněprávními předpisy (2 475 odstavců). Odpovídá z textu zákona s citacemi, nebo řekne „nevím“. Mapa hledání a poctivé měření kvality.":"AI assistant over 4 Czech labour-law regulations (2,475 subsections). It answers from the text of the law with citations, or says “I don't know”. A map of the search and an honest quality measurement.",
   "Hlavní menu":"Main menu", "Vyzkoušet":"Try it", "Výsledky":"Results", "Proč věřit":"Why trust it",
-  "Barevná paleta":"Colour palette", "Paleta":"Palette", "·zákony":"·laws",
+  "·zákony":"·laws",
   // úvod
   "Zeptej se na pracovní právo.":"Ask about labour law.", "Každá věta má zdroj.":"Every sentence has a source.",
   "Asistent prohledá celý zákoník práce, zákon o zaměstnanosti, nemocenské pojištění a nařízení o překážkách v práci. Najde odstavce, které k otázce patří, odpoví jen z nich a označí, odkud co má. Když v textu odpověď není, řekne „nevím“.":"The assistant searches the entire Labour Code, the Employment Act, sickness insurance and the decree on obstacles to work. It finds the subsections that belong to the question, answers only from them and marks where each statement comes from. When the answer is not in the text, it says “I don't know”.",
@@ -952,7 +1153,7 @@ const I18N = {
   "Soudce má dvojí kontrolu":"The judge is double-checked",
   "AI soudce je taky model a ve starší verzi přehlédl chybu (DPČ a „300 hodin“). Proto každý verdikt ještě ověřuje druhý model, Claude Opus 5.5, proti textu zákona, a já ho procházím a schvaluji. I u ukázek.":"The AI judge is also a model, and in an earlier version it overlooked an error (DPČ and “300 hours”). That is why every verdict is also checked by a second model, Claude Opus 5.5, against the text of the law, and I go through it and approve it. Demos included.",
   "Bez klíče na webu":"No key on the website",
-  "Klíč je jen na serveru, limit 10 otázek na IP a den, test proti robotům a pevný strop 0,75 $.":"The key lives only on the server, with a limit of 10 questions per IP per day, an anti-bot test and a hard cap of $0.75.",
+  "Klíč je jen na serveru, limit 10 otázek na IP a den, test proti robotům a pevný denní i měsíční strop.":"The key lives only on the server, with a limit of 10 questions per IP per day, an anti-bot test and a hard daily and monthly cap.",
   "Z čeho je":"What it is", "postavený":"built from",
   "Žádná krabicová platforma. Každý díl jde vysvětlit a vyměnit.":"No boxed platform. Every part can be explained and replaced.",
   // patička, dock, dialog
@@ -975,7 +1176,7 @@ const I18N = {
   "Nezaměstnanost a úřad práce":"Unemployment and labour office", "Další části zákoníku práce":"Other parts of the Labour Code",
   "Mimo předpisy":"Outside the regulations",
   "zákoník práce":"Labour Code", "zákon o zaměstnanosti":"Employment Act", "zákon o nemocenském pojištění":"Sickness Insurance Act", "nařízení o překážkách v práci":"Decree on obstacles to work",
-  "Smaragd":"Emerald", "Písek":"Sand", "Papír":"Paper", "paleta":"palette", "světlá: teplý papír + tmavý smaragd":"light: warm paper + dark emerald",
+
   "test":"test", "kontrolní otázka":"control question", "nový předpis":"new regulation", "otázka po opravě":"question after fix", "otázka po v3.1":"question after v3.1",
   "správně":"correct", "chyba":"error", "ověřeno":"verified", "hledání":"retrieval", "čtení":"reading",
   "dnes zbývá {0}":"{0} left today", "{0} úseků":"{0} passages", "{0} úseků · {1} vazeb":"{0} passages · {1} links",
@@ -1046,7 +1247,7 @@ const I18N = {
   "Hledám podle významu · {0} odstavců":"Searching by meaning · {0} subsections",
   "embeddingy původní i přepsané otázky; nejpodobnější svítí nejvíc":"embeddings of the original and the rewritten question; the most similar glow brightest",
   "Hledám podle slov · {0} odstavců":"Searching by words · {0} subsections",
-  "BM25: odstavce se stejnými slovy jako přepsaná otázka (bílé)":"BM25: subsections sharing words with the rewritten question (white)",
+  "BM25: odstavce se stejnými slovy jako přepsaná otázka":"BM25: subsections sharing words with the rewritten question",
   "Spojuji pořadí (RRF) · {0} kandidátů":"Merging the rankings (RRF) · {0} candidates",
   "AI model z nich vybere {0}, které k otázce opravdu patří":"an AI model picks {0} of them that really belong to the question",
   "vyhrává odstavec, který je vysoko ve více seznamech":"the subsection that ranks high in several lists wins",
@@ -1072,9 +1273,9 @@ const I18N = {
   "otázka a poznámka k v3":"question and note on v3", "sada":"set"
 };
 const I18N_H = {
-  intro:`<strong>Ask in your own words</strong>, or pick a prepared question. For the prepared ones it has been measured whether the answer is correct: green dot = correct, orange = error. The map in the middle shows how the assistant searches.`,
+  intro:`<strong>Ask in your own words</strong>, or pick a prepared question. For the prepared ones it has been measured whether the answer is correct: <span class="ok">●</span> = correct, <span class="bad">●</span> = error. The map in the middle shows how the assistant searches.`,
   srcph:`<b>Here you will see the original text.</b> Click a citation [1] in the answer or a dot on the map.`,
-  qn1:`The colour is the result of a <b>check against the text of the law</b>: green = the answer is correct, orange = the assistant got it wrong. The empty circle is an <b>“I don't know” test</b>: a question the laws have no answer to (taxes, apartment rent…). The correct behaviour is to admit it does not know and not make anything up.`,
+  qn1:`The colour is the result of a <b>check against the text of the law</b>: <span class="ok">●</span> = the answer is correct, <span class="bad">●</span> = the assistant got it wrong. The empty circle is an <b>“I don't know” test</b>: a question the laws have no answer to (taxes, apartment rent…). The correct behaviour is to admit it does not know and not make anything up.`,
   qn2:`<b>Why do I leave the errors here?</b> So you can see where the assistant goes wrong. An error arises in one of two steps: during <b>retrieval</b> (it did not find the correct subsection) or during <b>reading</b> (it had the subsection but misunderstood it, for example confused wage (mzda) and salary (plat)). For each error you can see where it happened, and that step in the diagram turns red.`,
   qn3:`The prepared questions are precomputed. They cost nothing and do not count towards your limit.`,
   nvp:`When the regulations have no answer (taxes, parental allowance, apartment rent…), the assistant admits it. I measure this separately: <span id="nvStat"></span> questions without an answer.`,
@@ -1094,7 +1295,7 @@ function tErr(s){
   return T(s);
 }
 // co překládá obecný průchod DOM: jen statické HTML. Vše, co skládá JS (a česká data), se přeskočí.
-const I18N_SKIP = "script,style,svg,[data-t],.msg,.cite,#src .id,#src h3,#src blockquote,#qs,#cats,#bento,#rows,#demoCite,#hub,#hubinfo,#tlegend,#hsinfo,#chips,#cmpTable2,#ablation,#qtitle,.nh,.leftCount,#gstatus,#gstat,#srcinfo,#modelName,#srcmeta,#palMenu,#langBtn,#dockLang";
+const I18N_SKIP = "script,style,svg,[data-t],.msg,.cite,#src .id,#src h3,#src blockquote,#qs,#cats,#bento,#rows,#demoCite,#hub,#hubinfo,#tlegend,#hsinfo,#chips,#cmpTable2,#ablation,#qtitle,.nh,.leftCount,#gstatus,#gstat,#srcinfo,#modelName,#srcmeta,.pal,.ft-g,#langBtn,#dockLang";
 const I18N_SKIP_ATTR = ".msg,#src,#qs,#rows,#demoCite,#chips,.nh,.cite,#langBtn,#dockLang";
 function applyLang(){
   const en = LANG.en;
@@ -1141,27 +1342,6 @@ function setLang(en){
   applyLang();
 }
 
-// palety z Lukášovy sbírky (knowledge-base: color-palettes-collection); volba se pamatuje v prohlížeči
-const PALETY = [
-  ["14","Smaragd","Bright Leaf + Emerald Green",["#203D43","#CDFF9B","#9fd8e0"]],
-  ["1","Písek","Charcoal Navy + Sandy Tan + Steel Blue",["#27262E","#E19C63","#8BA5BE"]],
-  ["30","Papír","světlá: teplý papír + tmavý smaragd",["#f5f2ec","#0f7a5c","#2f6aa3"]],
-];
-function renderPalMenu(){
-  $("#palMenu").innerHTML = PALETY.map(([id,n,d,c]) => `<button role="menuitemradio" data-p="${id}"><span class="sw">${c.map(x => `<i style="background:${x}"></i>`).join("")}</span><span>${T(n)}<small>${T("paleta")} ${id} · ${T(d)}</small></span></button>`).join("");
-  $$("#palMenu button").forEach(b => b.addEventListener("click", () => { setPaleta(b.dataset.p); $("#pal").classList.remove("open"); $("#palBtn").setAttribute("aria-expanded","false"); }));
-  const cp = document.documentElement.dataset.paleta || "14"; $$("#palMenu button").forEach(b => b.classList.toggle("on", b.dataset.p===cp));
-}
-function setPaleta(id){
-  if (id === "14") delete document.documentElement.dataset.paleta; else document.documentElement.dataset.paleta = id;
-  try { localStorage.setItem("ragPaleta3", id); } catch(e) {}
-  const p = PALETY.find(x => x[0]===id) || PALETY[0];
-  const sw = document.getElementById("palSw"); if (sw) sw.innerHTML = p[3].map(c => `<i style="background:${c}"></i>`).join("");
-  document.querySelectorAll("#palMenu button").forEach(b => b.classList.toggle("on", b.dataset.p===id));
-}
-{ let pl = "14"; try { pl = new URLSearchParams(location.search).get("paleta") || localStorage.getItem("ragPaleta3") || "14"; } catch(e) {}
-  if (pl !== "14") document.documentElement.dataset.paleta = pl; }
-
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1201,17 +1381,13 @@ function init(){
     q.cat = (CATS.find(c => c[1] && c[1]===topic) || CATS[9])[0];
   });
   D.nTests = D.questions.filter(q => q.test).length;
-  renderBento(); renderQuestions(); renderDialog(); drawGraph(); renderHub(); renderChips(); renderDemoCite();
+  renderBento(); renderQuestions(); renderDialog(); lazyGraph(); renderHub(); renderChips(); renderDemoCite();
   $("#modelName").textContent = short(D.llm);
   fillMeta();
   $("#filter").addEventListener("input", renderQuestions);
   $$("#setf button").forEach(b => b.addEventListener("click", () => {
     setF = b.dataset.s; $$("#setf button").forEach(x => x.classList.toggle("on", x===b)); renderQuestions(); }));
   $("#dlgClose").addEventListener("click", () => $("#dlg").close());
-  renderPalMenu();
-  $("#palBtn").addEventListener("click", e => { e.stopPropagation(); const o = $("#pal").classList.toggle("open"); $("#palBtn").setAttribute("aria-expanded", o); });
-  document.addEventListener("click", e => { if (!$("#pal").contains(e.target)) $("#pal").classList.remove("open"); });
-  setPaleta(document.documentElement.dataset.paleta || "14");
   // na úvodu je vidět horní menu, níž na stránce jen spodní dock
   const navSwap = () => { const onHero = $(".hero").getBoundingClientRect().bottom > 140;
     $(".nav").classList.toggle("hide", !onHero); $(".dock").classList.toggle("hide", onHero);
@@ -1274,7 +1450,7 @@ function fillMeta(){
 }
 // po přepnutí jazyka překreslí vše, co skládá JS (statické HTML řeší applyLang)
 function refreshDyn(){
-  fillMeta(); renderBento(); renderQuestions(); renderDialog(); renderDemoCite(); renderLegend(); renderPalMenu();
+  fillMeta(); renderBento(); renderQuestions(); renderDialog(); renderDemoCite(); renderLegend();
   $$("#hub .it").forEach(e => e.remove()); { const hi = $("#hubinfo"); if (hi) hi.remove(); } renderHub();
   if (G.left !== undefined) setLeft(G.left);
   if (G.lbl) G.lbl.selectAll("text.lbl.q").text(T("otázka"));
@@ -1507,7 +1683,7 @@ function showChunk(ci, user){
   $$("#src .hits button").forEach(b => b.addEventListener("click", () => showChunk(+b.dataset.c, true)));
   const last = document.querySelector("#log .msg.bot:last-child");
   $$("#log .cite").forEach(b => b.classList.toggle("on", +b.dataset.c===ci && b.closest(".msg")===last));
-  if (G.nodes) G.nodes.classed("sel", d => d.i===ci);
+  if (G.nodes) setMarks({sel:[ci]});
   if (user && MOBILE()) document.body.classList.add("sheet");
 }
 
@@ -1516,7 +1692,13 @@ function renderLegend(){
   $("#tlegend").innerHTML = CATS.filter(c => c[1]).map(c => `<span><i style="background:${c[3]}"></i>${esc(T(c[1]))}</span>`).join("") +
     `<span class="sp"></span><b>${T("Hledání:")}</b><span><i style="background:var(--accent);box-shadow:0 0 6px var(--accent)"></i>${T("význam · citace")}</span><span><i style="background:var(--ice)"></i>${T("slova")}</span>`;
 }
+function lazyGraph(){
+  renderLegend();
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); drawGraph(); } }, {rootMargin:"300px"});
+  io.observe($("#graphWrap"));
+}
 function drawGraph(){
+  if (G.nodes) return;
   const svg = d3.select("#graph");
   renderLegend();
   const deg = new Array(D.chunks.length).fill(0); D.edges.forEach(([a,b]) => { deg[a]++; deg[b]++; });
@@ -1527,12 +1709,25 @@ function drawGraph(){
   // všechny vazby jako jedna cesta: 4 000 čar v jednom prvku je pro prohlížeč mnohem lehčí
   g.append("path").attr("class","link").attr("d", links.map(([a,b]) => `M${nodes[a].x},${nodes[a].y}L${nodes[b].x},${nodes[b].y}`).join(""));
   G.q = g.append("g");
-  G.nodes = g.append("g").selectAll("circle").data(nodes).join("circle").attr("class","node")
-    .attr("cx",d=>d.x).attr("cy",d=>d.y).attr("fill",d=>areaColor(d.topic))
-    .on("click",(e,d) => showChunk(d.i, true));
-  G.nodes.append("title").text(d => D.chunks[d.i].id + " · " + D.chunks[d.i].title);
-  G.zl = g.append("g").selectAll("text").data(nodes).join("text").attr("class","zl")
-    .attr("x",d=>d.x+6).attr("y",d=>d.y+3).style("display","none");
+  // tečky: jedna cesta na barvu a velikost místo 2 475 prvků (bod = čára nulové délky s kulatým koncem)
+  const box = g.append("g").attr("class","dots"), groups = d3.group(nodes, d => d.topic, d => Math.min(8, Math.round(d.deg/3)*3));
+  G.dots = [];
+  groups.forEach((bySize, topic) => bySize.forEach((ds, size) => G.dots.push({r: 2.8 + size*.2,
+    el: box.append("path").attr("stroke", areaColor(topic)).attr("d", ds.map(d => `M${d.x},${d.y}h0`).join(""))})));
+  // skutečné kroužky mají jen zvýrazněné odstavce
+  G.markBox = g.append("g"); G.marks = {}; G.nodes = G.markBox.selectAll("circle");
+  G.hov = g.append("circle").attr("class","node sel").style("display","none").style("pointer-events","none");
+  const nearest = e => { const t = d3.zoomTransform(svg.node()), [mx,my] = d3.pointer(e, svg.node()), [x,y] = t.invert([mx,my]);
+    let best = null, bd = (e.pointerType === "mouse" ? 9 : 18) / t.k; bd *= bd;
+    for (const n of nodes){ const q = (n.x-x)**2 + (n.y-y)**2; if (q < bd){ bd = q; best = n; } } return best; };
+  svg.on("click", e => { const n = nearest(e); if (n) showChunk(n.i, true); });
+  if (matchMedia("(hover:hover)").matches){
+    const tip = svg.append("title");
+    svg.on("pointermove", e => { const n = e.buttons ? null : nearest(e); if (n === G.hovN) return; G.hovN = n;
+      svg.style("cursor", n ? "pointer" : null); tip.text(n ? D.chunks[n.i].id + " · " + D.chunks[n.i].title : "");
+      G.hov.style("display", n ? null : "none"); if (n) G.hov.attr("cx",n.x).attr("cy",n.y).attr("fill",areaColor(n.topic)).attr("r", 5*Math.pow(d3.zoomTransform(svg.node()).k,-.65)); });
+  }
+  G.zlBox = g.append("g");
   G.lbl = g.append("g");
   G.g = g; G.svg = svg; G.nodesData = nodes; G.all = nodes;
   const zoom = d3.zoom().scaleExtent([.05,14]).on("zoom", e => { g.attr("transform", e.transform); scaleMarks(e.transform.k); });
@@ -1544,17 +1739,33 @@ function drawGraph(){
   new ResizeObserver(() => fit(cur ? G.focus : nodes)).observe($("#graph"));
 }
 
+// zvýrazněné odstavce: marks = {třída: čísla odstavců}; op = průhlednost podle pořadí
+function setMarks(m, op){
+  Object.assign(G.marks, m);
+  const cls = new Map();
+  Object.entries(G.marks).forEach(([c, ids]) => ids.forEach(i => cls.set(i, (cls.get(i) || "") + " " + c)));
+  G.nodes = G.markBox.selectAll("circle").data([...cls.keys()].map(i => G.nodesData[i]), d => d.i).join("circle")
+    .attr("class", d => "node" + cls.get(d.i)).attr("cx",d=>d.x).attr("cy",d=>d.y).attr("fill",d=>areaColor(d.topic))
+    .style("opacity", d => op ? op(d.i) : null).style("vector-effect","non-scaling-stroke");
+  sizeMarks(d3.zoomTransform(G.svg.node()).k);
+}
+function sizeMarks(k){
+  const f = Math.pow(k, -.65);
+  G.nodes.attr("r", function(d){ const c = this.classList; return (c.contains("hit") || c.contains("a3") ? 9 : 2.8 + Math.min(d.deg,8)*.2) * f; });
+}
 // tečky a popisky drží stejnou velikost na obrazovce, ať je zoom jakýkoli
 function scaleMarks(k){
   // na obrazovce: tečka roste se zoomem jen pomalu (k^0,35), ať je mapa čitelná oddálená i přiblížená
   const f = Math.pow(k, -.65);
-  G.nodes.attr("r", d => (2.8 + Math.min(d.deg,8)*.2) * f);
-  G.g.selectAll(".node.hit,.node.a3").attr("r", 9*f);
+  G.dots.forEach(d => d.el.attr("stroke-width", 2*d.r*f));
+  sizeMarks(k);
   G.g.selectAll(".lbl").style("font-size", (11/k)+"px").style("stroke-width", (3/k)+"px");
   G.g.selectAll(".qnode").attr("r", 7/k);
-  G.g.selectAll(".link,.qlink,.node,.qnode,.syn").style("vector-effect","non-scaling-stroke");
+  G.g.selectAll(".link,.qlink,.qnode,.syn").style("vector-effect","non-scaling-stroke");
   // popisky při přiblížení: od 3× číslo paragrafu, od 6× i nadpis
   const mode = k >= 6 ? 2 : k >= 3 ? 1 : 0;
+  if (!mode && !G.zl) return;
+  if (!G.zl) G.zl = G.zlBox.selectAll("text").data(G.nodesData).join("text").attr("class","zl").attr("x",d=>d.x+6).attr("y",d=>d.y+3);
   if (mode !== G.zlMode){
     G.zlMode = mode;
     G.zl.text(d => { const c = D.chunks[d.i]; if (!mode) return "";
@@ -1579,8 +1790,7 @@ function fit(pts){
 function highlight(q){
   const cs = citedSet(q), all = new Set(q.hits.map(h=>h[0]));
   const gold = new Set((q.test ? q.test.gold_chunks : []).map(id => D.chunks.findIndex(c => c.id===id)));
-  G.nodes.classed("hit", d => cs.has(d.i)).classed("near", d => all.has(d.i) && !cs.has(d.i))
-    .classed("gold", d => gold.has(d.i) && !all.has(d.i)).classed("sel", false);
+  setMarks({hit:[...cs], near:[...all].filter(i => !cs.has(i)), gold:[...gold].filter(i => !all.has(i)), sel:[], a1:[], a2:[], a3:[]});
   G.svg.classed("dimmed", true);
   const hp = q.hits.map(h => G.nodesData[h[0]]);
   const cx = d3.mean(hp,p=>p.x), cy = d3.mean(hp,p=>p.y);
@@ -1593,7 +1803,6 @@ function highlight(q){
   G.lbl.append("text").attr("class","lbl q").attr("x",qx+10).attr("y",qy+4).text(T("otázka"));
   G.lbl.selectAll("text.h").data(q.hits).join("text").attr("class","lbl h")
     .attr("x",h=>G.nodesData[h[0]].x+8).attr("y",h=>G.nodesData[h[0]].y-7).text(h => D.chunks[h[0]].id);
-  G.nodes.filter(d => all.has(d.i) || gold.has(d.i)).raise();
   G.focus = [...hp, {x:qx,y:qy}];
   fit(G.focus);
   scaleMarks(d3.zoomTransform(G.svg.node()).k);
@@ -1604,6 +1813,7 @@ let thinkTimers = [];
 function think(q, done){
   thinkTimers.forEach(clearTimeout); thinkTimers = [];
   const t = q.trace;
+  drawGraph();
   $("#replay").hidden = !t;
   if (!t){ setFlow(5, q); highlight(q); done && done(); return; }
   const P = G.nodesData, hp = q.hits.map(h => P[h[0]]);
@@ -1621,7 +1831,7 @@ function think(q, done){
   const at = (ms, fn) => thinkTimers.push(setTimeout(fn, ms));
 
   // fáze 0: otázka
-  G.nodes.classed("hit near gold sel a1 a2 a3", false).style("opacity", null);
+  setMarks({hit:[], near:[], gold:[], sel:[], a1:[], a2:[], a3:[]});
   G.q.selectAll("*").remove(); G.lbl.selectAll("*").remove();
   G.svg.classed("dimmed", true);
   G.q.append("circle").attr("class","qnode").attr("cx",qx).attr("cy",qy);
@@ -1631,26 +1841,24 @@ function think(q, done){
   status(1, T("Čtu otázku"), q.rewritten ? TF("přepis do jazyka zákona: {0}", esc(q.rewritten)) : "");
   // fáze 1: hledání podle významu
   at(stepMs, () => { setFlow(2, q);
-    G.nodes.classed("a1", d => dense.includes(d.i)).style("opacity", d => dense.includes(d.i) ? rankOp(dense, d.i) : null);
+    setMarks({a1:dense}, i => rankOp(dense, i));
     syn(dense, "d");
     if (q.vectors===false) return status(2, T("Hledání podle významu je teď vypnuté"), T("živá otázka hledá podle slov v původní i přepsané otázce")); status(2, TF("Hledám podle významu · {0} odstavců", dense.length), T("embeddingy původní i přepsané otázky; nejpodobnější svítí nejvíc")); });
   // fáze 2: hledání podle slov
   at(stepMs*2, () => { setFlow(3, q);
-    G.nodes.classed("a2", d => words.includes(d.i) && !dense.includes(d.i));
+    setMarks({a2:words.filter(i => !dense.includes(i))}, i => dense.includes(i) ? rankOp(dense, i) : null);
     syn(words, "w");
-    status(2, TF("Hledám podle slov · {0} odstavců", words.length), T("BM25: odstavce se stejnými slovy jako přepsaná otázka (bílé)")); });
+    status(2, TF("Hledám podle slov · {0} odstavců", words.length), T("BM25: odstavce se stejnými slovy jako přepsaná otázka")); });
   // fáze 3: spojení pořadí
   at(stepMs*3, () => { setFlow(4, q);
     G.q.selectAll("line.syn").remove();
-    G.nodes.classed("a1 a2", false).style("opacity", null).classed("a3", d => fused.includes(d.i));
-    scaleMarks(d3.zoomTransform(G.svg.node()).k);
+    setMarks({a1:[], a2:[], a3:fused});
     G.q.selectAll("line.syn.f").data(fused).join("line").attr("class","syn f")
       .attr("x1",qx).attr("y1",qy).attr("x2",i=>P[i].x).attr("y2",i=>P[i].y).style("stroke-opacity", i => top5.has(i) ? .8 : .25);
     status(3, TF("Spojuji pořadí (RRF) · {0} kandidátů", fused.length), t.rerank ? TF("AI model z nich vybere {0}, které k otázce opravdu patří", q.hits.length) : T("vyhrává odstavec, který je vysoko ve více seznamech")); });
   // fáze 4: odpověď a citace
   at(stepMs*4, () => { setFlow(5, q);
     done && done();
-    G.nodes.classed("a3", false);
     highlight(q);
     const n = citedSet(q).size;
     status(4, q.answer.startsWith("Nevím") ? T("Odpověď: „nevím“") : TF("Odpověď hotová · {0} {1}", n, plural(n,"citace","citace","citací")),
@@ -1706,7 +1914,7 @@ const STACK = [
   ["ph-magnifying-glass","BM25","hledání podle slov, bez knihovny", .14,.82],
   ["ph-git-merge","RRF","spojí pořadí více hledání", .5,.12],
   ["ph-brain","DeepSeek v4 Pro + Flash","Flash přepisuje a vybírá, Pro odpovídá", .86,.18],
-  ["ph-plugs-connected","OpenRouter","jeden API klíč na modely", .86,.5],
+  ["ph-plugs-connected","Ollama Cloud","jeden API klíč na modely", .86,.5],
   ["ph-check-square-offset","Měření","66 otázek, AI soudce + kontrola Claude Opus 5.5", .86,.82],
   ["ph-graph","D3 + Vercel","mapa předpisů, web + serverová funkce", .64,.88],
   ["ph-link-simple","LangChain","stejný postup v LCEL, shoda 66/66", .36,.88],
