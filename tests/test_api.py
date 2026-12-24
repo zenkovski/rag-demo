@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """REST API (tools/api.py): úspěch, špatný vstup, chybějící klíč, výpadek a pomalý poskytovatel. Bez sítě, z cache."""
+import asyncio
+import json
 import sys
 import time
 from pathlib import Path
@@ -146,3 +148,55 @@ def test_unexpected_error_hides_details(monkeypatch):
     r = client.post("/api/v1/search", headers=KEY, json={"query": Q4})
     assert_error(r, 500, "internal_error")
     assert "secret" not in r.text
+
+
+# ---------- velikost těla a placené dotazy ----------
+def send_chunked(headers, chunks, size):
+    """Tělo po částech bez Content-Length. Vrací (kolik bajtů server přijal, stav, tělo odpovědi)."""
+    taken, sent = 0, []
+
+    async def receive():
+        nonlocal taken
+        taken += 1
+        return {"type": "http.request", "body": b" " * size, "more_body": taken < chunks}
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio.run(api.app({"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "scheme": "http", "path": "/api/v1/search",
+                         "raw_path": b"/api/v1/search", "query_string": b"", "client": ("10.0.0.7", 1), "server": ("t", 80),
+                         "headers": [(b"transfer-encoding", b"chunked"), (b"content-type", b"application/json"), *headers]}, receive, send))
+    return taken * size, sent[0]["status"], json.loads(b"".join(m.get("body", b"") for m in sent[1:]))
+
+
+@pytest.mark.parametrize("headers", [[], [(b"x-api-key", b"test-key")]])
+def test_chunked_body_is_stopped_at_the_limit(headers):
+    taken, status, body = send_chunked(headers, chunks=40, size=4096)
+    assert taken <= api.MAX_BODY_BYTES + 4096
+    assert status == 413 and body["error"]["code"] == "payload_too_large" and body["error"]["request_id"]
+
+
+def test_small_chunked_body_still_works():
+    r = client.post("/api/v1/search", headers={**KEY, "Content-Type": "application/json"}, content=iter([json.dumps({"query": Q4}).encode()]))
+    assert "content-length" not in r.request.headers and r.status_code == 200
+
+
+def test_live_queries_have_a_daily_limit_per_key(monkeypatch):
+    calls = []
+    found = service.search(Q4)
+    monkeypatch.setattr(service, "search", lambda *a, **k: calls.append(1) or found)
+    monkeypatch.setenv("RAG_OFFLINE", "0")
+    monkeypatch.setenv("RAG_PER_KEY_PER_DAY", "3")
+    api._used.clear()
+    ask = lambda key: client.post("/api/v1/search", headers={"X-API-Key": key}, json={"query": Q4})     # noqa: E731
+    assert [ask("test-key").status_code for _ in range(4)] == [200, 200, 200, 429]
+    assert_error(ask("test-key"), 429, "rate_limited")
+    assert ask("wrong").status_code == 401 and ask("other-key").status_code == 200 and len(calls) == 4
+    api._used.clear()
+
+
+def test_offline_queries_are_not_counted(monkeypatch):
+    monkeypatch.setenv("RAG_PER_KEY_PER_DAY", "1")
+    api._used.clear()
+    assert [client.post("/api/v1/search", headers=KEY, json={"query": Q4}).status_code for _ in range(3)] == [200] * 3
+    assert not api._used

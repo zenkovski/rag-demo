@@ -124,7 +124,9 @@ async function chat(system, user, maxTokens, model = IDX.llm) {
   const data = process.env.OLLAMA_API_KEY
     ? await call("https://ollama.com/v1/chat/completions", process.env.OLLAMA_API_KEY, { ...body, model: OLLAMA_MODELS[model], reasoning_effort: "none" })
     : await call("https://openrouter.ai/api/v1/chat/completions", process.env.OPENROUTER_API_KEY, { ...body, model, reasoning: { enabled: false } });
-  return data.choices[0].message.content.trim();
+  const text = data.choices?.[0]?.message?.content;
+  if (typeof text !== "string") throw Object.assign(new Error("prázdná odpověď modelu"), { paid: true });   // zaplaceno, i když k ničemu
+  return text.trim();
 }
 async function embed(texts) {   // null = vektory teď nejdou, hledá se jen podle slov
   if (!process.env.OPENROUTER_API_KEY) return null;
@@ -187,20 +189,23 @@ module.exports = async (req, res) => {
     ["INCR", `rl:ip:${day}:${ip}`], ["EXPIRE", `rl:ip:${day}:${ip}`, "172800"],
     ["INCR", `rl:m:${month}`], ["EXPIRE", `rl:m:${month}`, "3456000"],
   ]);
-  if (!rl && kvConfigured()) {
+  // Upstash can answer 200 with an error in every row. A counter that is not a number is no counter.
+  const [gTotal, ipTotal, mTotal] = rl ? [rl[0], rl[2], rl[4]].map(Number) : [];
+  if (rl ? !(gTotal >= 1 && ipTotal >= 1 && mTotal >= 1) : kvConfigured()) {
     ipLog.set(ip, Math.max(0, (ipLog.get(ip) || 1) - 1)); globalCount = Math.max(0, globalCount - 1);
     return send(503, { error: "Živé otázky teď nejdou, zkus to za chvíli. Předpočítané otázky fungují dál." });
   }
   if (rl) {
-    const gTotal = Number(rl[0]) || 0, ipTotal = Number(rl[2]) || 0, mTotal = Number(rl[4]) || 0;
     if (ipTotal > PER_IP_PER_DAY || gTotal > GLOBAL_PER_DAY || mTotal > GLOBAL_PER_MONTH) {
       await undo();
       ipLog.set(ip, Math.max(0, (ipLog.get(ip) || 1) - 1)); globalCount = Math.max(0, globalCount - 1);
       return send(429, { error: "Dnešní limit je vyčerpaný. Zkus to zítra, nebo si vyber z předpočítaných otázek.", remaining: 0 });
     }
   }
+  let paid = false;
   try {
     let rewritten = await chat(IDX.rewrite, q, 200);
+    paid = true;
     rewritten = rewritten.replace(/^"+|"+$/g, "").split(/\r?\n/)[0].trim() || q;
     const [qVec, rwVec] = await embed([`query: ${q}`, `query: ${rewritten}`]) || [null, null];
     const { d, fused, trace, nCand } = search(qVec, rwVec, rewritten, q);
@@ -214,9 +219,11 @@ module.exports = async (req, res) => {
     await store([["LPUSH", "rag:live", JSON.stringify({ t: new Date().toISOString(), q, nevim: answer.startsWith("Nevím") })], ["LTRIM", "rag:live", "0", "4999"]]);
     return send(200, { q, rewritten, hits, trace, answer, vectors: !!qVec, remaining: PER_IP_PER_DAY - used - 1 });
   } catch (e) {
-    ipLog.set(ip, Math.max(0, (ipLog.get(ip) || 1) - 1));   // nepovedené volání se nepočítá (souběžné dotazy zůstanou započtené)
-    globalCount = Math.max(0, globalCount - 1);
-    await undo();
+    if (!paid && !e.paid) {   // nepočítá se jen otázka, která nic nestála (souběžné dotazy zůstanou započtené)
+      ipLog.set(ip, Math.max(0, (ipLog.get(ip) || 1) - 1));
+      globalCount = Math.max(0, globalCount - 1);
+      await undo();
+    }
     if (e.budget) return send(503, { error: "Rozpočet na živé otázky je vyčerpaný. Předpočítané otázky fungují dál." });
     return send(502, { error: "Model teď neodpovídá, zkus to za chvíli." });
   }

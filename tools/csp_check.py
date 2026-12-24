@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Ruční ověření CSP z site/vercel.json (RT-RAG-03): obslouží site/ s TĚMI SAMÝMI hlavičkami a v Chromiu (Playwright)
 zkontroluje, že stránka nehlásí žádné porušení CSP, vykreslí se a odpověď na živou otázku (api/ask je tu podvržené) se zobrazí.
-Nevolá žádný model ani OpenRouter. Potřebuje: pip install playwright && playwright install chromium; síť pro CDN (D3, ikony, fonty).
+Nevolá žádný model ani OpenRouter. Potřebuje: pip install playwright && playwright install chromium; síť pro písma.
 Spuštění: python tools/csp_check.py"""
 from __future__ import annotations
 

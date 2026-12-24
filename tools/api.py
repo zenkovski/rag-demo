@@ -5,6 +5,7 @@
 
 Klíče: proměnná prostředí RAG_API_KEYS (víc klíčů oddělit čárkou), posílají se v hlavičce X-API-Key.
 RAG_OFFLINE=1 = jen uložené výsledky z data/*cache*, nikdy placené volání (výchozí v docker-compose.yml).
+RAG_PER_KEY_PER_DAY = kolik živých dotazů smí jeden klíč za den (výchozí 100). Offline se nic nepočítá.
 """
 from __future__ import annotations
 
@@ -12,7 +13,10 @@ import logging
 import os
 import re
 import secrets
+import threading
 import uuid
+from collections import Counter
+from datetime import date
 from typing import Any
 
 from fastapi import Depends, FastAPI, Request
@@ -22,6 +26,7 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+import rag
 import service
 from service import Law, Mode
 
@@ -59,7 +64,7 @@ async def validation_error(request: Request, e: RequestValidationError) -> JSONR
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error(request: Request, e: StarletteHTTPException) -> JSONResponse:
-    codes = {400: "bad_request", 404: "not_found", 405: "method_not_allowed"}
+    codes = {400: "bad_request", 404: "not_found", 405: "method_not_allowed", 413: "payload_too_large"}
     return error(request, e.status_code, codes.get(e.status_code, "http_error"), str(e.detail))
 
 
@@ -70,6 +75,30 @@ async def unexpected(request: Request, e: Exception) -> JSONResponse:
 
 
 # ---------- ID požadavku a strop velikosti těla ----------
+class BodyLimit:
+    """Počítá tělo, jak přichází, a u stropu skončí. Hlavička Content-Length nestačí: posílání po částech (chunked) ji nemá
+    a FastAPI by celé tělo načetlo do paměti dřív, než zkontroluje klíč."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        got = 0
+
+        async def counted() -> Any:
+            nonlocal got
+            message = await receive()
+            got += len(message.get("body") or b"")
+            if got > MAX_BODY_BYTES:
+                raise StarletteHTTPException(413, f"request body over {MAX_BODY_BYTES} bytes")
+            return message
+
+        await self.app(scope, counted, send)
+
+
+app.add_middleware(BodyLimit)       # musí být první: až pod middleware níž, který by výjimku zabalil a vrátil 400
+
+
 RID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 
@@ -108,6 +137,30 @@ def require_key(key: str | None = Depends(api_key_header)) -> None:
         raise Unauthorized("missing or invalid X-API-Key" + ("" if allowed else " (server has no RAG_API_KEYS configured)"))
 
 
+# ---------- denní strop živých (placených) dotazů na klíč ----------
+_used: Counter[tuple[str, str]] = Counter()       # (den, klíč) -> počet; v paměti, po restartu začíná od nuly
+_used_lock = threading.Lock()
+
+
+class RateLimited(service.ServiceError):
+    code = "rate_limited"
+
+
+STATUS[RateLimited] = 429
+
+
+def paid_limit(key: str | None = Depends(api_key_header)) -> None:
+    if rag.offline():
+        return
+    limit, today = int(os.environ.get("RAG_PER_KEY_PER_DAY") or 100), date.today().isoformat()
+    with _used_lock:
+        if _used[today, key or ""] >= limit:
+            raise RateLimited(f"daily limit of {limit} live queries for this key is used up")
+        for old in [k for k in _used if k[0] != today]:
+            del _used[old]
+        _used[today, key or ""] += 1
+
+
 # ---------- požadavky ----------
 class SearchRequest(BaseModel):
     query: str = Field(min_length=service.MIN_QUERY, max_length=service.MAX_QUERY, examples=["Kolik dní dovolené mi náleží?"])
@@ -132,7 +185,7 @@ class ErrorResponse(BaseModel):
     error: ErrorBody
 
 
-ERRORS: dict[int | str, dict[str, Any]] = {s: {"model": ErrorResponse} for s in (401, 404, 413, 422, 503, 504)}
+ERRORS: dict[int | str, dict[str, Any]] = {s: {"model": ErrorResponse} for s in (401, 404, 413, 422, 429, 503, 504)}
 
 
 # ---------- endpointy (sync: FastAPI je pustí ve vlákně, služba volá síť blokujícím způsobem) ----------
@@ -142,13 +195,13 @@ def health() -> dict[str, Any]:
     return service.health()
 
 
-@app.post("/api/v1/search", response_model=service.SearchResult, responses=ERRORS, dependencies=[Depends(require_key)], tags=["knowledge"])
+@app.post("/api/v1/search", response_model=service.SearchResult, responses=ERRORS, dependencies=[Depends(require_key), Depends(paid_limit)], tags=["knowledge"])
 def search(body: SearchRequest) -> service.SearchResult:
     """Ranked law passages with paragraph IDs and scores. mode=fast needs no LLM."""
     return service.search(body.query, k=body.k, mode=body.mode, laws=body.laws, timeout=service.TIMEOUT_S)
 
 
-@app.post("/api/v1/ask", response_model=service.AskResult, responses=ERRORS, dependencies=[Depends(require_key)], tags=["knowledge"])
+@app.post("/api/v1/ask", response_model=service.AskResult, responses=ERRORS, dependencies=[Depends(require_key), Depends(paid_limit)], tags=["knowledge"])
 def ask(body: AskRequest) -> service.AskResult:
     """Answer with structured citations and evidence_status. Uses 3 LLM calls unless the answer is cached."""
     return service.ask(body.question, laws=body.laws, timeout=service.TIMEOUT_S)

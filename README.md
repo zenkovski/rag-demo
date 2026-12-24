@@ -61,7 +61,7 @@ curl -s -X POST localhost:8000/api/v1/ask -H "X-API-Key: my-local-key" -H "Conte
 curl -s "localhost:8000/api/v1/documents/ZP%20%C2%A7%2051%20odst.%202" -H "X-API-Key: my-local-key"
 ```
 
-Without Docker: `pip install -r requirements-service.txt`, then `RAG_OFFLINE=1 RAG_API_KEYS=my-local-key uvicorn api:app --app-dir tools`. Errors are structured (`401`, `404`, `413`, `422`, `503` provider down, `504` timeout) and carry a request ID. On Windows, send Czech text from a UTF-8 file: `--data-binary @query.json`.
+Without Docker: `pip install -r requirements-service.txt`, then `RAG_OFFLINE=1 RAG_API_KEYS=my-local-key uvicorn api:app --app-dir tools`. Errors are structured (`401`, `404`, `413`, `422`, `429` daily limit of live queries per key, `503` provider down, `504` timeout) and carry a request ID. On Windows, send Czech text from a UTF-8 file: `--data-binary @query.json`.
 
 ## Key results
 

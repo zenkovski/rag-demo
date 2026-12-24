@@ -34,6 +34,8 @@ global.fetch = async (url, opts) => {
   if (sys === IDX.rewrite) return json(200, { choices: [{ message: { content: "pracovní poměr, výpověď" } }] });
   if (sys === IDX.rerank) return json(200, { choices: [{ message: { content: "1, 2, 3" } }] });
   if (mode === "inject") return json(200, { choices: [{ message: { content: "PWNED-4417" } }] });
+  if (mode === "answer-down") return json(400, {});
+  if (mode === "answer-empty") return json(200, { choices: [{ message: { content: null } }] });
   if (mode === "cite7") return json(200, { choices: [{ message: { content: "Vymyšlená odpověď [7]." } }] });
   return json(200, { choices: [{ message: { content: "Odpověď podle úseku [1]." } }] });
 };
@@ -150,6 +152,24 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail: 
   r = await run(ask, mkReq({ ip: "10.0.0.53", body: goodBody(Q + " bez databáze ") }));
   check("ask: když databáze počítadel neodpoví, otázka se odmítne (503) bez volání modelu", r.status === 503 && calls.every(c => c.url.includes("upstash")), `${r.status}`);
   mode = "ok"; delete process.env.OLLAMA_API_KEY;
+
+  // --- počítadlo, které hlásí chyby, není počítadlo ---
+  for (const [name, row] of [["chybu", { error: "ERR max requests limit exceeded" }], ["nulu", { result: 0 }], ["nesmysl", { result: "x" }]]) {
+    calls = []; kvReply = cmds => cmds.map(() => row);
+    r = await run(ask, mkReq({ ip: "10.0.0.54", body: goodBody(Q + " řádky " + name + " ") }));
+    check(`ask: počítadlo vrací ${name} v každém řádku → 503 bez volání modelu`, r.status === 503 && calls.every(c => c.url.includes("upstash")), `${r.status}`);
+  }
+  // --- otázka, která už něco stála, zůstane započtená ---
+  const counters = new Map(); kvReply = cmds => cmds.map(([op, k]) => { if (op === "INCR" || op === "DECR") counters.set(k, (counters.get(k) || 0) + (op === "INCR" ? 1 : -1)); return { result: counters.get(k) || 1 }; });
+  for (const [name, m, ip] of [["selže", "answer-down", "10.0.0.55"], ["je prázdný", "answer-empty", "10.0.0.56"]]) {
+    mode = m; statuses = [];
+    for (let i = 0; i < 11; i++) statuses.push((await run(ask, mkReq({ ip, body: goodBody(`${Q} ${m} ${i} `) }))).status);
+    check(`ask: když poslední krok ${name}, zaplacená otázka se počítá (10× 502, pak 429)`, statuses.slice(0, 10).every(s => s === 502) && statuses[10] === 429, statuses.join(","));
+  }
+  mode = "budget"; counters.clear();
+  r = await run(ask, mkReq({ ip: "10.0.0.57", body: goodBody(Q + " nic nestála ") }));
+  check("ask: otázka, která nic nestála, se vrátí i do sdíleného počítadla", r.status === 503 && [...counters.values()].every(v => v === 0) && counters.size === 3, JSON.stringify([...counters]));
+  mode = "ok"; kvReply = null;
 
   // --- hit.js: jen připravené otázky se počítají a nic se nedostane do databáze zvenku ---
   process.env.KV_REST_API_URL = "https://fake.upstash.io"; process.env.KV_REST_API_TOKEN = "fake";

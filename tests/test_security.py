@@ -248,6 +248,18 @@ def test_csp_hashes_match_the_inline_scripts_in_index_html():
     assert want == have, f"správné hashe: {sorted(want)}"
 
 
+def test_no_script_from_another_site():
+    """D3 je vlastní kopie (T12): stránka nenačítá cizí skript a CSP by ho ani nepustila."""
+    import hashlib
+    html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    assert not re.search(r"<script[^>]+src=[\"']?(https?:)?//", html)
+    script_src = next(d for d in _site_headers()["Content-Security-Policy"].split(";") if d.strip().startswith("script-src"))
+    assert "http" not in script_src and "*" not in script_src
+    d3 = (ROOT / "site" / "vendor" / "d3-7.9.0.min.js").read_bytes().replace(b"\r\n", b"\n")
+    assert '<script src="vendor/d3-7.9.0.min.js">' in html
+    assert hashlib.sha256(d3).hexdigest() == "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"      # npm balíček d3@7.9.0
+
+
 def test_no_inline_event_handlers_in_index_html():
     """CSP bez 'unsafe-inline' pro skripty zablokuje i onclick=… v HTML; obsluha událostí patří do skriptu."""
     html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
