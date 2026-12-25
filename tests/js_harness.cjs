@@ -67,6 +67,7 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail: 
   let r = await run(ask, mkReq({ method: "GET" })); check("ask: GET se odmítne (405)", r.status === 405, r.status);
   r = await run(ask, mkReq({ headers: { "x-rag-client": "" }, body: goodBody(Q) })); check("ask: bez hlavičky z webu 403", r.status === 403, r.status);
   r = await run(ask, mkReq({ headers: { origin: "https://evil.example" }, body: goodBody(Q) })); check("ask: cizí původ 403", r.status === 403, r.status);
+  r = await run(ask, mkReq({ headers: { origin: "https://cokoli-zenkiyeai-5446.vercel.app" }, body: goodBody(Q) })); check("ask: jiný web na Vercelu není náš původ, 403", r.status === 403, r.status);
   r = await run(ask, mkReq({ body: goodBody("krátká") })); check("ask: příliš krátká otázka 400", r.status === 400, r.status);
   r = await run(ask, mkReq({ body: goodBody("x".repeat(301)) })); check("ask: příliš dlouhá otázka (301 znaků) 400", r.status === 400, r.status);
   r = await run(ask, mkReq({ body: { q: Q, ts: Date.now(), nonce: "0" } })); check("ask: bez proof of work 400", r.status === 400, r.status);
@@ -96,6 +97,14 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail: 
   r = await run(ask, mkReq({ ip: "10.0.0.9", body: goodBody(Q + " 11 ") }));
   check("ask: 11. otázka z jedné IP 429 a bez volání modelu", r.status === 429 && calls.length === before, `${r.status}, +${calls.length - before} volání`);
   r = await run(ask, mkReq({ ip: "10.0.0.10", body: goodBody(Q + " jiná ") })); check("ask: jiná IP není omezená limitem té první", r.status === 200, r.status);
+
+  // --- IPv6: celý blok /64 je jeden člověk, ať adresu zapíše jakkoli ---
+  statuses = [];
+  for (let i = 0; i < 10; i++) statuses.push((await run(ask, mkReq({ ip: `2001:db8:0:7:${i + 1}::${i}`, body: goodBody(Q + " šestka " + i) }))).status);
+  check("ask: IPv6, prvních 10 otázek z jednoho bloku /64 projde", statuses.every(s => s === 200), statuses.join(","));
+  r = await run(ask, mkReq({ ip: "2001:0DB8::7:ffff:0:0:1", body: goodBody(Q + " šestka 11") })); check("ask: IPv6, 11. otázka ze stejného bloku /64 je 429", r.status === 429, r.status);
+  r = await run(ask, mkReq({ ip: "2001:db8:0:8::1", body: goodBody(Q + " šestka 12") })); check("ask: IPv6, vedlejší blok má vlastní limit", r.status === 200, r.status);
+  r = await run(ask, mkReq({ ip: "::ffff:10.0.0.9", body: goodBody(Q + " šestka 13") })); check("ask: IPv4 zapsaná jako IPv6 nedostane nový limit", r.status === 429, r.status);
 
   // --- vyčerpaný rozpočet na klíči ---
   mode = "budget";

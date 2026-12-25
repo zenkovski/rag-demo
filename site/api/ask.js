@@ -153,7 +153,17 @@ function guardAnswer(answer, nSupplied) {
 // ---------- ochrana ----------
 const ipLog = new Map(), seen = new Set();
 let day = "", globalCount = 0;
-function clientIp(req) { return String(req.headers["x-real-ip"] || (req.headers["x-forwarded-for"] || "").split(",")[0] || "?").trim(); }
+// Jedna přípojka s IPv6 má celý blok /64 (2^64 adres), proto se počítá blok, ne adresa. IPv4 zůstává celá.
+function limitKey(ip) {
+  const v4 = ip.match(/^(?:::ffff:)?(\d+\.\d+\.\d+\.\d+)$/i);
+  if (v4) return v4[1];
+  if (!ip.includes(":")) return ip;
+  const [head, tail] = ip.split("%")[0].toLowerCase().split("::"), left = head ? head.split(":") : [];
+  if (tail !== undefined) while (left.length + (tail ? tail.split(":").length : 0) < 8) left.push("0");
+  const all = tail ? left.concat(tail.split(":")) : left;
+  return all.slice(0, 4).map(g => g.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+function clientIp(req) { return limitKey(String(req.headers["x-real-ip"] || (req.headers["x-forwarded-for"] || "").split(",")[0] || "?").trim()); }
 
 module.exports = async (req, res) => {
   const send = (code, obj) => { res.statusCode = code; res.setHeader("Content-Type", "application/json; charset=utf-8");

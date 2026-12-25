@@ -1,9 +1,10 @@
 // Společné pro ask.js a hit.js: kontrola původu požadavku a anonymní záznam do Upstash Redis.
 const ALLOWED_HOSTS = ["lukas-rag.vercel.app", "localhost", "127.0.0.1"];
 
+// Jen filtr proti nejjednodušším robotům: hlavičku Origin umí podvrhnout každý skript. Skutečná ochrana jsou limity a proof of work.
 function allowedOrigin(req) {
   const o = req.headers.origin || req.headers.referer || "";
-  try { const h = new URL(o).hostname; return ALLOWED_HOSTS.includes(h) || h.endsWith("-zenkiyeai-5446.vercel.app"); } catch { return false; }
+  try { const h = new URL(o).hostname; return ALLOWED_HOSTS.includes(h); } catch { return false; }
 }
 
 // ---------- záznam otázek (anonymně, bez IP) ----------
