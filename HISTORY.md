@@ -84,7 +84,7 @@ Plain paper themes instead of glowing colours, and less work for slow phones.
 
 ## Security review (24 and 25 Dec 2026)
 
-In the code, not deployed to the live site yet:
+In the code. The website parts have been live since 25 December:
 
 - The body limit of the REST API counts the bytes that really arrive, so a request sent in chunks cannot get around it.
 - A live question that already cost money stays in the daily quota, also when a later step fails.

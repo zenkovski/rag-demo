@@ -78,7 +78,7 @@ Obyčejný papír místo svítících barev a méně práce pro pomalé mobily.
 
 ## Kontrola bezpečnosti (24. a 25. 12. 2026)
 
-Je v kódu, na živém webu zatím ne:
+Je v kódu. Části pro web běží živě od 25. 12.:
 
 - Limit velikosti v REST API počítá bajty, které opravdu dorazí. Posílání po částech ho neobejde.
 - Živá otázka, která už něco stála, zůstane v denním limitu, i když další krok selže.
