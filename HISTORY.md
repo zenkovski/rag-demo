@@ -65,4 +65,29 @@ The first version had 5 topics of the Labour Code (260 paragraphs). Now 4 regula
 
 ## Red-Team fixes (21 Oct 2026)
 
-Three Medium findings from an external red-team run, fixed in code (not yet deployed): a non-ASCII `X-API-Key` no longer causes HTTP 500 (RT-RAG-01); the site now sends a Content-Security-Policy and other security headers via `site/vercel.json` (RT-RAG-03); an answer without a valid `[n]` citation is replaced by "Nevím" in both `service.py` and `ask.js` (RT-RAG-07). Details: [threat model](security/threat-model.md) T1 and T8.
+Three Medium findings from an external red-team run, fixed and deployed the same day: a non-ASCII `X-API-Key` no longer causes HTTP 500 (RT-RAG-01); the site now sends a Content-Security-Policy and other security headers via `site/vercel.json` (RT-RAG-03); an answer without a valid `[n]` citation is replaced by "Nevím" in both `service.py` and `ask.js` (RT-RAG-07). Details: [threat model](security/threat-model.md) T1 and T8.
+
+## Pentest fixes (23 Oct 2026)
+
+A second scan (Strix) got past two of the defences:
+
+- The output gate let through any answer that *started* with "Nevím". Text could be hidden after it. Now only the exact sentence passes.
+- The question counters lived in the memory of one function. A new instance started from zero. They moved to a shared database.
+
+## New model provider (21 Dec 2026)
+
+Live answers now come from Ollama Cloud, with the same DeepSeek models. The service has no embeddings, so live questions are searched by words only. I measured the cost before the switch: the right paragraph is among the 5 passages in 105 of 112 questions, before it was 111. The page says when this mode is on. The counters are now a small Cloudflare Worker with a D1 database, and a question is refused when they do not answer.
+
+## New look (22 Dec 2026)
+
+Plain paper themes instead of glowing colours, and less work for slow phones.
+
+## Security review (24 and 25 Dec 2026)
+
+In the code, not deployed to the live site yet:
+
+- The body limit of the REST API counts the bytes that really arrive, so a request sent in chunks cannot get around it.
+- A live question that already cost money stays in the daily quota, also when a later step fails.
+- The REST API has a daily limit of live questions per key.
+- The website counts an IPv6 connection as one visitor. Before, one connection could use 2^64 addresses and get a new limit with each.
+- The origin filter knows only our own addresses. It accepted other names on vercel.app too. It is a filter against simple bots, not a protection.

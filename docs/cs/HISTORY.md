@@ -58,3 +58,30 @@ DeepSeek Flash před odpovědí tiše „přemýšlel“, u výběru úseků až
 ## Větší zdroj
 
 První verze měla 5 témat zákoníku práce (260 odstavců). Teď 4 předpisy (2 475 odstavců). Na stejných 24 otázkách hledání nezhoršilo (24 z 24). Měření první verze: `data/archive_5temat/`.
+
+## Opravy po Red-Teamu (21. 10. 2026)
+
+Klíč API s českými znaky už nezpůsobí chybu 500. Web posílá bezpečnostní hlavičky. Odpověď bez platné citace se nahradí větou „Nevím“.
+
+## Opravy po pentestu (23. 10. 2026)
+
+- Kontrola odpovědi pustila všechno, co *začínalo* slovem „Nevím“. Za ním šel schovat text. Teď projde jen přesná věta.
+- Počítadla otázek byla v paměti jedné funkce a nová instance začínala od nuly. Přesunula se do společné databáze.
+
+## Nový poskytovatel modelu (21. 12. 2026)
+
+Živé odpovědi jdou přes Ollama Cloud, se stejnými modely DeepSeek. Služba neumí vektory, proto se živá otázka hledá jen podle slov. Cenu za to jsem změřil předem: správný odstavec je mezi 5 úseky u 105 ze 112 otázek, dřív u 111. Stránka říká, kdy tenhle režim běží. Počítadla jsou malý Cloudflare Worker s databází D1. Když neodpoví, otázka se odmítne.
+
+## Nový vzhled (22. 12. 2026)
+
+Obyčejný papír místo svítících barev a méně práce pro pomalé mobily.
+
+## Kontrola bezpečnosti (24. a 25. 12. 2026)
+
+Je v kódu, na živém webu zatím ne:
+
+- Limit velikosti v REST API počítá bajty, které opravdu dorazí. Posílání po částech ho neobejde.
+- Živá otázka, která už něco stála, zůstane v denním limitu, i když další krok selže.
+- REST API má denní limit živých otázek na klíč.
+- Web bere připojení přes IPv6 jako jednoho návštěvníka. Dřív mohlo jedno připojení použít 2^64 adres a s každou dostat nový limit.
+- Filtr původu zná jen naše adresy. Dřív pustil i jiné názvy na vercel.app. Je to filtr proti jednoduchým robotům, ne ochrana.
